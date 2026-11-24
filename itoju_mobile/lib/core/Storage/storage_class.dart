@@ -66,6 +66,24 @@ class HiveKeys {
   /// daily check-ins (app 1.4).
   static const checkinCardSeen = 'checkinCardSeen';
 
+  /// When the Home card was dismissed WITHOUT notifications being allowed it only
+  /// hides for a few days (epoch milliseconds), then asks again.
+  static const checkinCardSnoozedUntil = 'checkinCardSnoozedUntil';
+  static const waterOn = 'waterOn';
+  static const waterStartMinutes = 'waterStartMinutes';
+  static const waterEndMinutes = 'waterEndMinutes';
+  static const waterIntervalMinutes = 'waterIntervalMinutes';
+
+  /// Set once the person dismisses (or acts on) the Home card about water
+  /// reminders (app 1.4.1).
+  static const waterCardSeen = 'waterCardSeen';
+
+  /// The monthly "have you tried this?" Home card: when it was last dismissed or
+  /// acted on (epoch milliseconds; also where the 30-day clock starts), and which
+  /// feature it showed, so the next one is a different feature.
+  static const spotlightLastAt = 'spotlightLastAt';
+  static const spotlightLastFeature = 'spotlightLastFeature';
+
   /// Set once the person dismisses (or acts on) the Home "what's new" card for
   /// blood pressure tracking and medication reminders (app 1.2).
   static const whatsNew12Seen = 'whatsNew12Seen';

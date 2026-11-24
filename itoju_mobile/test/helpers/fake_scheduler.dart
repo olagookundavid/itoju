@@ -1,5 +1,6 @@
 import 'package:itoju_mobile/data/daily_nudges.dart';
 import 'package:itoju_mobile/data/reminder_schedule.dart';
+import 'package:itoju_mobile/data/water_reminders.dart';
 import 'package:itoju_mobile/services/reminder_scheduler.dart';
 
 /// A stand-in for the notifications plugin: records what would have been
@@ -53,5 +54,15 @@ class FakeScheduler implements ReminderScheduler {
     required int streak,
   }) async {
     nudgeCalls.add((prefs: prefs, trackedToday: trackedToday, streak: streak));
+  }
+
+  int testNotes = 0;
+  @override
+  Future<void> showTestNote() async => testNotes++;
+
+  final List<WaterPrefs> waterCalls = [];
+  @override
+  Future<void> rescheduleWater({required WaterPrefs prefs}) async {
+    waterCalls.add(prefs);
   }
 }

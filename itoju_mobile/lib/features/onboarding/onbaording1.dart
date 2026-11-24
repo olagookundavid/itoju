@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:itoju_mobile/features/onboarding/clippers/onboard2_underlay.dart';
 import 'package:itoju_mobile/features/onboarding/clippers/onboard3_underlay.dart';
 import 'package:itoju_mobile/core/colors/colors.dart';
-import 'package:itoju_mobile/components/asset/constants/images.dart';
+import 'package:itoju_mobile/features/onboarding/onboarding_art.dart';
 import 'package:itoju_mobile/features/onboarding/onboarding_text.dart';
 
 class OnBoarding1 extends StatefulWidget {
@@ -47,15 +47,11 @@ class _OnBoarding1State extends State<OnBoarding1> {
                 ),
               )),
           Positioned(
-            top: 90.h,
-            left: 15.w,
-            right: 15.w,
-            child: Image.asset(
-              Images.onBoard1,
-              // scale: 1.15,
-              height: 365.h,
-              // width: 60,
-            ),
+            top: 115.h,
+            left: 40.w,
+            right: 40.w,
+            height: 330.h,
+            child: const OnboardingArt(OnboardingArtKind.symptoms),
           ),
           const OnBoardText(
             title: "Track your symptoms",

@@ -9,6 +9,7 @@ import '../core/Storage/storage_class.dart';
 import '../data/daily_nudges.dart';
 import '../data/db/app_database.dart';
 import '../data/reminder_actions.dart';
+import '../data/water_reminders.dart';
 import '../data/repositories/reminder_repository.dart';
 import '../data/repositories/tracking_activity.dart';
 import '../data/providers.dart';
@@ -32,6 +33,25 @@ NudgePrefs nudgePrefsFromStorage() {
   );
 }
 
+/// The person's water-reminder choices from Settings (unset = off).
+WaterPrefs waterPrefsFromStorage() {
+  const d = WaterPrefs.defaults;
+  int minutes(String key, int fallback) {
+    final v = HiveStorage.get(key);
+    return v is int && v >= 0 && v < 24 * 60 ? v : fallback;
+  }
+
+  final interval = HiveStorage.get(HiveKeys.waterIntervalMinutes);
+  return WaterPrefs(
+    on: HiveStorage.get(HiveKeys.waterOn) == true,
+    startMinutes: minutes(HiveKeys.waterStartMinutes, d.startMinutes),
+    endMinutes: minutes(HiveKeys.waterEndMinutes, d.endMinutes),
+    intervalMinutes: interval is int && interval >= 30 && interval <= 12 * 60
+        ? interval
+        : d.intervalMinutes,
+  );
+}
+
 final reminderSchedulerProvider =
     Provider<ReminderScheduler>((ref) => LocalReminderScheduler());
 
@@ -43,6 +63,7 @@ final reminderCoordinatorProvider = Provider<ReminderCoordinator>((ref) {
     db: db,
     hideNames: () => HiveStorage.get(HiveKeys.reminderHideNames) == true,
     nudgePrefs: nudgePrefsFromStorage,
+    waterPrefs: waterPrefsFromStorage,
     onDataChanged: () {
       // Something wrote medication rows / points outside the UI (a notification
       // action): tell live queries and refresh what is derived from them.
@@ -59,6 +80,7 @@ final reminderCoordinatorProvider = Provider<ReminderCoordinator>((ref) {
 });
 
 NudgePrefs _defaultNudgePrefs() => NudgePrefs.defaults;
+WaterPrefs _defaultWaterPrefs() => WaterPrefs.defaults;
 
 /// Keeps the phone's scheduled notifications equal to the reminders in the
 /// database, however those rows changed (edited here, restored by a sync, …),
@@ -71,6 +93,7 @@ class ReminderCoordinator {
     required this.hideNames,
     required this.onDataChanged,
     this.nudgePrefs = _defaultNudgePrefs,
+    this.waterPrefs = _defaultWaterPrefs,
     this.debounce = const Duration(milliseconds: 400),
     this.listenForBackgroundEvents = true,
   });
@@ -80,6 +103,7 @@ class ReminderCoordinator {
   final AppDatabase db;
   final bool Function() hideNames;
   final NudgePrefs Function() nudgePrefs;
+  final WaterPrefs Function() waterPrefs;
   final void Function() onDataChanged;
   final Duration debounce;
   final bool listenForBackgroundEvents;
@@ -155,6 +179,11 @@ class ReminderCoordinator {
     } catch (_) {
       // Check-ins are a nicety; the next refresh tries again.
     }
+    try {
+      await scheduler.rescheduleWater(prefs: waterPrefs());
+    } catch (_) {
+      // Likewise for water reminders.
+    }
     if (reminderError != null) throw reminderError;
   }
 
@@ -176,6 +205,14 @@ class ReminderCoordinator {
     var ok = await scheduler.notificationsAllowed();
     if (!ok) ok = await scheduler.requestPermission();
     if (ok) await refresh();
+    return ok;
+  }
+
+  /// Shows a test note now, asking for permission first if needed. True if it was
+  /// sent; false if the person has not allowed notifications.
+  Future<bool> sendTestNote() async {
+    final ok = await enableNotifications();
+    if (ok) await scheduler.showTestNote();
     return ok;
   }
 

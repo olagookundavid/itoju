@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:itoju_mobile/features/onboarding/clippers/onboard2_underlay.dart';
 import 'package:itoju_mobile/core/colors/colors.dart';
-import 'package:itoju_mobile/components/asset/constants/images.dart';
+import 'package:itoju_mobile/features/onboarding/onboarding_art.dart';
 import 'package:itoju_mobile/features/onboarding/onboarding_text.dart';
 
 class OnBoarding3 extends StatefulWidget {
@@ -34,13 +34,11 @@ class _OnBoarding3State extends State<OnBoarding3> {
             ),
           ),
           Positioned(
-            top: 35.h,
-            left: 15.w,
-            right: 15.w,
-            child: Image.asset(
-              Images.onBoard3,
-              // scale: 1.2,
-            ),
+            top: 125.h,
+            left: 40.w,
+            right: 40.w,
+            height: 340.h,
+            child: const OnboardingArt(OnboardingArtKind.calm),
           ),
           const OnBoardText(
             title: "Control your pain",

@@ -11,9 +11,11 @@ import '../data/daily_nudges.dart';
 import '../data/db/app_database.dart';
 import '../data/reminder_actions.dart';
 import '../data/reminder_schedule.dart';
+import '../data/water_reminders.dart';
 
 const String kReminderChannelId = 'med_reminders';
 const String kNudgeChannelId = 'daily_checkins';
+const String kWaterChannelId = 'water_reminders';
 const String kReminderCategory = 'medReminder';
 const String kActionTaken = 'taken';
 
@@ -55,6 +57,14 @@ abstract class ReminderScheduler {
     required bool trackedToday,
     required int streak,
   });
+
+  /// Replaces the scheduled water reminders with the ones for [prefs] (none when
+  /// off). Touches only water notifications.
+  Future<void> rescheduleWater({required WaterPrefs prefs});
+
+  /// Shows a check-in style notification right now, so the person can see for
+  /// themselves that notifications reach them on this phone.
+  Future<void> showTestNote();
 }
 
 class LocalReminderScheduler implements ReminderScheduler {
@@ -102,6 +112,14 @@ class LocalReminderScheduler implements ReminderScheduler {
           kNudgeChannelId,
           'Daily check-ins',
           description: 'A good-morning note, and an evening nudge on days nothing is logged',
+          importance: Importance.defaultImportance,
+        ));
+    await _plugin
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+        ?.createNotificationChannel(const AndroidNotificationChannel(
+          kWaterChannelId,
+          'Water reminders',
+          description: 'Gentle reminders to drink water through the day',
           importance: Importance.defaultImportance,
         ));
     _ready = true;
@@ -192,7 +210,7 @@ class LocalReminderScheduler implements ReminderScheduler {
     // Daily check-ins share the plugin but are managed separately: leaving them
     // out here is what stops a reminder refresh from cancelling them.
     final pending = (await _plugin.pendingNotificationRequests())
-        .where((p) => !isNudgeId(p.id))
+        .where((p) => !isReservedId(p.id))
         .map((p) => ScheduledNote(p.id, p.title, p.body, p.payload))
         .toList();
 
@@ -263,7 +281,85 @@ class LocalReminderScheduler implements ReminderScheduler {
             UILocalNotificationDateInterpretation.absoluteTime,
       );
     }
+    await _clearStaleNudges(trackedToday: trackedToday);
   }
+
+  /// Takes down check-ins already delivered that no longer apply: yesterday's
+  /// notes, and tonight's nudge after the person logged something. Best effort.
+  Future<void> _clearStaleNudges({required bool trackedToday}) async {
+    try {
+      final active = await _plugin.getActiveNotifications();
+      final stale = staleNudgeIds(
+        [for (final a in active) if (a.id != null) a.id!],
+        today: tz.TZDateTime.now(tz.local),
+        trackedToday: trackedToday,
+      );
+      for (final id in stale) {
+        await _plugin.cancel(id);
+      }
+    } catch (e) {
+      debugPrint('Check-ins: could not tidy the notification tray ($e)');
+    }
+  }
+
+  @override
+  Future<void> showTestNote() => _plugin.show(
+        kTestNoteId,
+        'Your check-in notes are working',
+        'This is how they will look. You can turn them off any time in Settings.',
+        _nudgeDetails,
+        payload: '$kNudgePayloadTag|test',
+      );
+
+  @override
+  Future<void> rescheduleWater({required WaterPrefs prefs}) async {
+    await _applyDeviceTimezone();
+    final notes = planWater(prefs, tz.local.name);
+    final byId = {for (final n in notes) n.id: n};
+    final pending = (await _plugin.pendingNotificationRequests())
+        .where((p) => isWaterId(p.id))
+        .map((p) => ScheduledNote(p.id, p.title, p.body, p.payload))
+        .toList();
+
+    // As elsewhere: only touch what changed, since cancelling an id also clears
+    // the notification from the tray.
+    final plan = planReschedule(
+        [for (final n in notes) ScheduledNote(n.id, n.title, n.body, n.payload)],
+        pending);
+    for (final id in plan.cancel) {
+      await _plugin.cancel(id);
+    }
+    final now = tz.TZDateTime.now(tz.local);
+    for (final changed in plan.schedule) {
+      final n = byId[changed.id]!;
+      await _plugin.zonedSchedule(
+        n.id,
+        n.title,
+        n.body,
+        nextDaily(now, n.hour, n.minute),
+        _waterDetails,
+        payload: n.payload,
+        // Inexact on purpose, like the check-ins: a few minutes' drift is fine.
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+        // Repeats every day at this time, with no need for the app to run again.
+        matchDateTimeComponents: DateTimeComponents.time,
+      );
+    }
+  }
+
+  static const _waterDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      kWaterChannelId,
+      'Water reminders',
+      channelDescription: 'Gentle reminders to drink water through the day',
+      importance: Importance.defaultImportance,
+      priority: Priority.defaultPriority,
+      category: AndroidNotificationCategory.recommendation,
+    ),
+    iOS: DarwinNotificationDetails(),
+  );
 
   static const _nudgeDetails = NotificationDetails(
     android: AndroidNotificationDetails(

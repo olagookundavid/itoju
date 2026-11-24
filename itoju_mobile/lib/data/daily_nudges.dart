@@ -10,7 +10,7 @@ library;
 
 import 'package:timezone/timezone.dart' as tz;
 
-import 'reminder_schedule.dart' show formatHhmm, kNudgeIdBase, kNudgeIdCount;
+import 'reminder_schedule.dart' show formatHhmm, isNudgeId, kNudgeIdBase, kNudgeIdCount;
 
 /// How many days ahead are scheduled. Someone who stops opening the app gets
 /// about a week of nudges and then silence, rather than notifications forever.
@@ -154,6 +154,25 @@ int nudgeEpochDay(int year, int month, int day) =>
 
 int nudgeId(NudgeKind kind, int epochDay) =>
     kNudgeIdBase + (epochDay % (kNudgeIdCount ~/ 2)) * 2 + (kind == NudgeKind.evening ? 1 : 0);
+
+/// Which check-ins still sitting in the notification tray should be taken down.
+/// A note from an earlier day is out of date ("Good morning" at midnight, or a
+/// pile of them after the phone was off for days), and so is tonight's evening
+/// nudge once the person has logged something. Today's morning note, and today's
+/// evening nudge while nothing is logged, are left alone.
+List<int> staleNudgeIds(
+  Iterable<int> activeIds, {
+  required DateTime today,
+  required bool trackedToday,
+}) {
+  final day = nudgeEpochDay(today.year, today.month, today.day);
+  final morning = nudgeId(NudgeKind.morning, day);
+  final evening = nudgeId(NudgeKind.evening, day);
+  return [
+    for (final id in activeIds)
+      if (isNudgeId(id) && id != morning && !(id == evening && !trackedToday)) id,
+  ];
+}
 
 // ----- the plan -------------------------------------------------------------
 

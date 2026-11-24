@@ -20,6 +20,7 @@ import 'package:itoju_mobile/features/metrics/pages/medication_reminders.dart';
 import 'package:itoju_mobile/features/settings/pages/daily_checkins.dart';
 import 'package:itoju_mobile/features/settings/pages/set_body_data.dart';
 import 'package:itoju_mobile/features/settings/pages/set_menses.dart';
+import 'package:itoju_mobile/features/settings/pages/water_reminders.dart';
 import 'package:itoju_mobile/features/settings/widgets/settings_tile.dart';
 import 'package:itoju_mobile/features/widgets/back_button.dart';
 import 'package:itoju_mobile/features/widgets/custom_text.dart';
@@ -257,6 +258,16 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     Navigator.push(context, MaterialPageRoute(
                       builder: (context) {
                         return const DailyCheckinsPage();
+                      },
+                    ));
+                  }),
+              SettingsTile(
+                  image: 'water',
+                  text: 'Water Reminders',
+                  onTap: () {
+                    Navigator.push(context, MaterialPageRoute(
+                      builder: (context) {
+                        return const WaterRemindersPage();
                       },
                     ));
                   }),

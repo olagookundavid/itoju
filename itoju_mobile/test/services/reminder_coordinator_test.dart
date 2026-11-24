@@ -1,10 +1,10 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:drift/drift.dart' show Value;
 import 'package:itoju_mobile/data/daily_nudges.dart';
 import 'package:itoju_mobile/data/db/app_database.dart';
 import 'package:itoju_mobile/data/models/medication_model.dart';
 import 'package:itoju_mobile/data/reminder_schedule.dart';
+import 'package:itoju_mobile/data/water_reminders.dart';
 import 'package:itoju_mobile/data/repositories/medication_repository.dart';
 import 'package:itoju_mobile/data/repositories/reminder_repository.dart';
 import 'package:itoju_mobile/services/reminder_coordinator.dart';
@@ -312,6 +312,101 @@ void main() {
     });
   });
 
+  group('test note', () {
+    test('is sent straight away when notifications are allowed', () async {
+      expect(await coordinator.sendTestNote(), isTrue);
+      expect(scheduler.testNotes, 1);
+      expect(scheduler.requests, 0);
+    });
+
+    test('asks for permission first, and schedules once it is given', () async {
+      scheduler.allowed = false;
+      expect(await coordinator.sendTestNote(), isTrue);
+      expect(scheduler.requests, 1);
+      expect(scheduler.testNotes, 1);
+      expect(scheduler.nudgeCalls, isNotEmpty, reason: 'check-ins are scheduled too');
+    });
+
+    test('is not sent when the person refuses', () async {
+      scheduler.allowed = false;
+      scheduler.grantOnRequest = false;
+      expect(await coordinator.sendTestNote(), isFalse);
+      expect(scheduler.testNotes, 0);
+    });
+  });
+
+  group('water reminders', () {
+    ReminderCoordinator withWater(FakeScheduler sched, WaterPrefs Function() prefs) {
+      final c = ReminderCoordinator(
+        scheduler: sched,
+        repository: repo,
+        db: db,
+        hideNames: () => false,
+        waterPrefs: prefs,
+        onDataChanged: () {},
+        debounce: const Duration(milliseconds: 10),
+        listenForBackgroundEvents: false,
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    test('they are off until the person switches them on', () async {
+      await coordinator.start();
+      await settle();
+      expect(scheduler.waterCalls, isNotEmpty);
+      expect(scheduler.waterCalls.last.on, isFalse);
+    });
+
+    test('the person\'s choices are read at schedule time', () async {
+      var prefs = const WaterPrefs(on: true, intervalMinutes: 180);
+      final c = withWater(scheduler, () => prefs);
+      await c.start();
+      await settle();
+      expect(scheduler.waterCalls.last.on, isTrue);
+      expect(scheduler.waterCalls.last.intervalMinutes, 180);
+
+      prefs = const WaterPrefs(on: false);
+      await c.refresh();
+      expect(scheduler.waterCalls.last.on, isFalse);
+    });
+
+    test('nothing is scheduled until notifications are allowed', () async {
+      scheduler.allowed = false;
+      final c = withWater(scheduler, () => const WaterPrefs(on: true));
+      await c.start();
+      await settle();
+      expect(scheduler.waterCalls, isEmpty);
+
+      await c.enableNotifications();
+      expect(scheduler.waterCalls, isNotEmpty);
+    });
+
+    test('logging something does not disturb them', () async {
+      final c = withWater(scheduler, () => const WaterPrefs(on: true));
+      await c.start();
+      await settle();
+      final before = scheduler.waterCalls.last;
+      await MedicationRepository(db).create(
+          '2026-01-01',
+          MedicationModel(
+              id: null, time: '', metric: 'mg', name: 'Iron', dosage: 65, quantity: 1));
+      await settle();
+      expect(scheduler.waterCalls.last, before);
+    });
+
+    test('a failing water schedule does not stop reminders or check-ins', () async {
+      final failing = _WaterFails(scheduler);
+      final c = withWater(failing, () => const WaterPrefs(on: true));
+      await repo.save(draft('Metformin'));
+      await c.start();
+      await settle();
+      expect(failing.waterAttempts, greaterThanOrEqualTo(1));
+      expect(failing.calls, isNotEmpty);
+      expect(failing.nudgeCalls, isNotEmpty);
+    });
+  });
+
   group('Mark as taken', () {
     test('logs the medication and tells the app to refresh', () async {
       final id = await repo.save(draft('Metformin'));
@@ -349,5 +444,18 @@ class _ThrowOnce extends FakeScheduler {
     attempts++;
     if (attempts == 1) throw StateError('plugin hiccup');
     succeeded++;
+  }
+}
+
+class _WaterFails extends FakeScheduler {
+  _WaterFails(FakeScheduler base) {
+    allowed = base.allowed;
+  }
+  int waterAttempts = 0;
+
+  @override
+  Future<void> rescheduleWater({required WaterPrefs prefs}) async {
+    waterAttempts++;
+    throw StateError('plugin hiccup');
   }
 }

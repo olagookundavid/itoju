@@ -32,6 +32,11 @@ void main() {
       HiveKeys.nudgeEveningOn,
       HiveKeys.nudgeEveningMinutes,
       HiveKeys.checkinCardSeen,
+      HiveKeys.checkinCardSnoozedUntil,
+      HiveKeys.waterOn,
+      HiveKeys.waterStartMinutes,
+      HiveKeys.waterEndMinutes,
+      HiveKeys.waterIntervalMinutes,
     ]) {
       await HiveStorage.delete(k);
     }
@@ -166,6 +171,58 @@ void main() {
     });
   });
 
+  group('Test note', () {
+    page('sends a note right away when notifications are allowed', (tester) async {
+      await pump(tester, const DailyCheckinsPage());
+      await tester.ensureVisible(find.byKey(const Key('testNote')));
+      await tester.tap(find.byKey(const Key('testNote')));
+      await tester.pumpAndSettle();
+      expect(scheduler.testNotes, 1);
+      expect(scheduler.requests, 0);
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    page('asks for permission first, then sends it', (tester) async {
+      scheduler.allowed = false;
+      await pump(tester, const DailyCheckinsPage());
+      await tester.ensureVisible(find.byKey(const Key('testNote')));
+      await tester.tap(find.byKey(const Key('testNote')));
+      await tester.pumpAndSettle();
+      expect(scheduler.requests, 1);
+      expect(scheduler.testNotes, 1);
+      expect(find.textContaining('Notifications are off'), findsNothing);
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    page('sends nothing if the person refuses', (tester) async {
+      scheduler.allowed = false;
+      scheduler.grantOnRequest = false;
+      await pump(tester, const DailyCheckinsPage());
+      await tester.ensureVisible(find.byKey(const Key('testNote')));
+      await tester.tap(find.byKey(const Key('testNote')));
+      await tester.pumpAndSettle();
+      expect(scheduler.testNotes, 0);
+      expect(find.textContaining('Notifications are off'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    page('the battery advice is there for phones that stop background apps',
+        (tester) async {
+      await pump(tester, const DailyCheckinsPage());
+      await tester.ensureVisible(find.byKey(const Key('openPhoneSettings')));
+      expect(find.textContaining('Not seeing your notes?'), findsOneWidget);
+      expect(find.textContaining('Unrestricted'), findsOneWidget);
+    });
+  });
+
+  group('Water reminders', () {
+    page('are not on this page: they have their own setting', (tester) async {
+      await pump(tester, const DailyCheckinsPage());
+      expect(find.byKey(const Key('waterSwitch')), findsNothing);
+      expect(find.text('Water reminders'), findsNothing);
+    });
+  });
+
   group('Home card', () {
     page('asks for permission where the phone needs it, then goes away', (tester) async {
       scheduler.allowed = false;
@@ -207,6 +264,34 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Daily check-ins'), findsNothing);
       expect(HiveStorage.get(HiveKeys.checkinCardSeen), true);
+    });
+
+    page('dismissing while notifications are still off only hides it for a while',
+        (tester) async {
+      scheduler.allowed = false;
+      await pump(tester, const CheckinCard());
+      await tester.tap(find.byTooltip('Dismiss'));
+      await tester.pumpAndSettle();
+      expect(find.text('Daily check-ins'), findsNothing);
+      expect(HiveStorage.get(HiveKeys.checkinCardSeen), isNot(true));
+      final until = HiveStorage.get(HiveKeys.checkinCardSnoozedUntil) as int;
+      expect(until, greaterThan(DateTime.now().millisecondsSinceEpoch));
+    });
+
+    page('it comes back once the rest is over, and is still waiting while it lasts',
+        (tester) async {
+      scheduler.allowed = false;
+      await HiveStorage.put(HiveKeys.checkinCardSnoozedUntil,
+          DateTime.now().add(const Duration(days: 1)).millisecondsSinceEpoch);
+      await pump(tester, const CheckinCard());
+      expect(find.text('Daily check-ins'), findsNothing, reason: 'still resting');
+      await tester.pumpWidget(const SizedBox());
+
+      await HiveStorage.put(HiveKeys.checkinCardSnoozedUntil,
+          DateTime.now().subtract(const Duration(minutes: 1)).millisecondsSinceEpoch);
+      await pump(tester, const CheckinCard());
+      expect(find.text('Daily check-ins'), findsOneWidget);
+      expect(find.text('Allow notifications'), findsOneWidget);
     });
 
     page('stays hidden once seen', (tester) async {

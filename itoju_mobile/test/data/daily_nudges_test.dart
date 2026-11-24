@@ -216,6 +216,54 @@ void main() {
     });
   });
 
+  group('clearing out-of-date notes from the tray', () {
+    final today = DateTime(2026, 11, 24, 12);
+    final day = nudgeEpochDay(2026, 11, 24);
+    final morning = nudgeId(NudgeKind.morning, day);
+    final evening = nudgeId(NudgeKind.evening, day);
+    final yesterdayMorning = nudgeId(NudgeKind.morning, day - 1);
+    final yesterdayEvening = nudgeId(NudgeKind.evening, day - 1);
+
+    List<int> stale(List<int> active, {bool tracked = false}) =>
+        staleNudgeIds(active, today: today, trackedToday: tracked);
+
+    test('today\'s morning note stays up', () {
+      expect(stale([morning]), isEmpty);
+      expect(stale([morning], tracked: true), isEmpty);
+    });
+
+    test('notes from earlier days are taken down', () {
+      expect(stale([yesterdayMorning, yesterdayEvening, morning]),
+          [yesterdayMorning, yesterdayEvening]);
+    });
+
+    test('a pile left from days away all goes, whichever day they were for', () {
+      final old = [for (var i = 1; i <= 6; i++) ...[
+        nudgeId(NudgeKind.morning, day - i),
+        nudgeId(NudgeKind.evening, day - i),
+      ]];
+      expect(stale([...old, morning, evening]), old);
+    });
+
+    test('tonight\'s nudge stays while nothing is logged', () {
+      expect(stale([evening]), isEmpty);
+    });
+
+    test('tonight\'s nudge goes once something is logged', () {
+      expect(stale([evening, morning], tracked: true), [evening]);
+    });
+
+    test('anything that is not a check-in is left alone', () {
+      const reminder = 1477548045; // a medication reminder id
+      const water = kWaterIdBase;
+      expect(stale([reminder, water, kTestNoteId, yesterdayMorning]), [yesterdayMorning]);
+    });
+
+    test('nothing in the tray means nothing to do', () {
+      expect(stale([]), isEmpty);
+    });
+  });
+
   test('times read the way a person says them', () {
     expect(nudgeTimeLabel(7 * 60), '7:00 AM');
     expect(nudgeTimeLabel(18 * 60), '6:00 PM');

@@ -22,6 +22,31 @@ const int kNudgeIdCount = 120;
 
 bool isNudgeId(int id) => id >= kNudgeIdBase && id < kNudgeIdBase + kNudgeIdCount;
 
+/// Ids reserved for the water reminders (water_reminders.dart), right after the
+/// check-in block, for the same reason.
+const int kWaterIdBase = kNudgeIdBase + kNudgeIdCount;
+const int kWaterIdCount = 24;
+
+/// The id of the "send me a test note" notification: the last in the water block,
+/// which water reminders never reach (they stop at [kWaterMaxPerDay]).
+const int kTestNoteId = kWaterIdBase + kWaterIdCount - 1;
+
+bool isWaterId(int id) => id >= kWaterIdBase && id < kWaterIdBase + kWaterIdCount;
+
+/// Any id that belongs to something other than a medication reminder.
+bool isReservedId(int id) => isNudgeId(id) || isWaterId(id);
+
+/// The next time after [now] it is [hour]:[minute] on the local clock. Used for
+/// notifications that repeat daily; built from the calendar date so a clock change
+/// can't shift it by an hour.
+tz.TZDateTime nextDaily(tz.TZDateTime now, int hour, int minute) {
+  var candidate = tz.TZDateTime(now.location, now.year, now.month, now.day, hour, minute);
+  if (!candidate.isAfter(now)) {
+    candidate = tz.TZDateTime(now.location, now.year, now.month, now.day + 1, hour, minute);
+  }
+  return candidate;
+}
+
 const int kAllDays = 127; // Mon..Sun bitmask, Mon = 1 ... Sun = 64
 
 /// Days are stored as a bitmask over ISO weekdays (DateTime.monday == 1).
@@ -262,7 +287,7 @@ Map<ReminderSlot, int> notificationIds(List<ReminderSlot> slots) {
   for (final s in slots) {
     var id = _fnv1a('${s.reminderId}|${s.weekday}|${formatHhmm(s.hour, s.minute)}') & 0x7fffffff;
     if (id == 0) id = 1;
-    while (used.contains(id) || isNudgeId(id)) {
+    while (used.contains(id) || isReservedId(id)) {
       id = (id + 1) & 0x7fffffff;
       if (id == 0) id = 1;
     }

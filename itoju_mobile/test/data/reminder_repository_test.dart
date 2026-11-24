@@ -244,5 +244,32 @@ void main() {
       expect('${t.title} ${t.body}', isNot(contains('Metformin')));
       expect('${t.title} ${t.body}', isNot(contains('500')));
     });
+
+    test('private mode gives every medication the same words', () {
+      // Whatever the name, dose, unit or quantity, nothing about it may reach
+      // the notification, so the text must not depend on the reminder at all.
+      final generic = reminderTexts(draft(), hideNames: true);
+      for (final r in [
+        draft(name: 'Metformin', dosage: 500, unit: 'mg', quantity: 2),
+        draft(name: 'Insulin glargine', dosage: 12.5, unit: 'IU', quantity: 0.5),
+        draft(name: 'Sertraline', dosage: 0),
+        draft(name: 'Lisinopril 10mg (BP)', dosage: 10, unit: 'mg', quantity: 3),
+      ]) {
+        final t = reminderTexts(r, hideNames: true);
+        expect(t.title, generic.title, reason: r.name);
+        expect(t.body, generic.body, reason: r.name);
+        final text = '${t.title} ${t.body}'.toLowerCase();
+        for (final secret in [r.name.toLowerCase(), r.unit.toLowerCase()]) {
+          expect(text, isNot(contains(secret)), reason: '${r.name}: $secret');
+        }
+      }
+    });
+
+    test('a notification payload never carries the medication name', () {
+      const slot = ReminderSlot('rem-id-123', 3, 8, 0);
+      final payload = slotPayload(slot, 'Africa/Lagos', exact: true);
+      expect(payload, startsWith('rem-id-123|'));
+      expect(payload.toLowerCase(), isNot(contains('metformin')));
+    });
   });
 }

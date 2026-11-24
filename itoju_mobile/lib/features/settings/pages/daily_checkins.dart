@@ -86,6 +86,22 @@ class _DailyCheckinsPageState extends ConsumerState<DailyCheckinsPage>
     }
   }
 
+  Future<void> _sendTest() async {
+    final ok = await ref.read(reminderCoordinatorProvider).sendTestNote();
+    if (!mounted) return;
+    setState(() => _allowed = ok);
+    if (ok) {
+      getAlert('Test note sent. Pull down your notifications to see it.', isWarning: false);
+    } else {
+      getAlert('Notifications are blocked. Opening your phone settings so you can allow them.');
+      try {
+        await openAppSettings();
+      } catch (_) {
+        // No settings screen to open (unsupported platform): the message above stands.
+      }
+    }
+  }
+
   Future<void> _pickTime(int current, void Function(int minutes) apply) async {
     final picked = await showTimePicker(
         context: context,
@@ -208,6 +224,33 @@ class _DailyCheckinsPageState extends ConsumerState<DailyCheckinsPage>
                     'These notes never mention your health details, so they are safe '
                     'on a locked screen. Medication reminders are separate.',
                     style: TextStyle(fontSize: 11.sp, color: AppColors.hintGrey, height: 1.4)),
+                16.ph,
+                OutlinedButton.icon(
+                  key: const Key('testNote'),
+                  style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primaryColorPurple,
+                      side: const BorderSide(color: AppColors.primaryColorPurple)),
+                  onPressed: _sendTest,
+                  icon: const Icon(Icons.notifications_active_outlined, size: 18),
+                  label: const Text('Send me a test note'),
+                ),
+                8.ph,
+                Text(
+                    'Not seeing your notes? Some phones stop apps from running in the '
+                    'background to save battery. In your phone\'s settings, open Itoju '
+                    'under Battery and choose Unrestricted (or "Don\'t optimise").',
+                    style: TextStyle(fontSize: 11.sp, color: AppColors.hintGrey, height: 1.4)),
+                TextButton(
+                  key: const Key('openPhoneSettings'),
+                  onPressed: () async {
+                    try {
+                      await openAppSettings();
+                    } catch (_) {
+                      // Nothing to open here.
+                    }
+                  },
+                  child: const Text('Open phone settings'),
+                ),
               ],
             ),
           ),

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:itoju_mobile/features/onboarding/clippers/onboard3_underlay.dart';
 import 'package:itoju_mobile/core/colors/colors.dart';
-import 'package:itoju_mobile/components/asset/constants/images.dart';
+import 'package:itoju_mobile/features/onboarding/onboarding_art.dart';
 import 'package:itoju_mobile/features/onboarding/onboarding_text.dart';
 
 // import 'package:itojume/clippers/onboard3_underlay.dart';
@@ -41,15 +41,11 @@ class _OnBoarding2State extends State<OnBoarding2> {
             ),
           ),
           Positioned(
-            top: 80.h,
-            left: 15.w,
-            right: 15.w,
-            child: Image.asset(
-              Images.onBoard2,
-              height: 360.h,
-              // scale: 1,
-              fit: BoxFit.cover,
-            ),
+            top: 125.h,
+            left: 40.w,
+            right: 40.w,
+            height: 340.h,
+            child: const OnboardingArt(OnboardingArtKind.triggers),
           ),
           const OnBoardText(
             title: "Identify your potential Triggers",

@@ -456,7 +456,17 @@ class CheckinCard extends ConsumerStatefulWidget {
 }
 
 class _CheckinCardState extends ConsumerState<CheckinCard> {
-  late bool _hidden = HiveStorage.get(HiveKeys.checkinCardSeen) == true;
+  late bool _hidden = _isHidden();
+
+  /// Gone for good once seen with notifications on; after a dismissal while
+  /// they were still off it only rests for [_snooze].
+  static const _snooze = Duration(days: 3);
+
+  static bool _isHidden() {
+    if (HiveStorage.get(HiveKeys.checkinCardSeen) == true) return true;
+    final until = HiveStorage.get(HiveKeys.checkinCardSnoozedUntil);
+    return until is int && until > DateTime.now().millisecondsSinceEpoch;
+  }
   bool? _allowed; // null until checked
 
   @override
@@ -471,7 +481,14 @@ class _CheckinCardState extends ConsumerState<CheckinCard> {
   }
 
   void _dismiss() {
-    HiveStorage.put(HiveKeys.checkinCardSeen, true);
+    if (_allowed == false) {
+      // Notifications are still off, so the check-ins can't reach this person:
+      // don't give up on them, just ask again in a few days.
+      HiveStorage.put(HiveKeys.checkinCardSnoozedUntil,
+          DateTime.now().add(_snooze).millisecondsSinceEpoch);
+    } else {
+      HiveStorage.put(HiveKeys.checkinCardSeen, true);
+    }
     setState(() => _hidden = true);
   }
 
@@ -479,6 +496,7 @@ class _CheckinCardState extends ConsumerState<CheckinCard> {
     final ok = await ref.read(reminderCoordinatorProvider).enableNotifications();
     if (!mounted) return;
     if (ok) {
+      _allowed = true; // so the dismissal below is for good, not a snooze
       _dismiss();
     } else {
       getAlert('Notifications are blocked. You can allow them in Settings > Daily Check-ins.');
