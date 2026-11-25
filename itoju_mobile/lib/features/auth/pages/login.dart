@@ -329,6 +329,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                               color: Colors.white),
                           child: Image.asset(
                             "asset/png/Google.png",
+                            semanticLabel: 'Continue with Google',
                             height: 30.h,
                             width: 20.w,
                           ),
@@ -345,6 +346,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                               color: Colors.white),
                           child: Image.asset(
                             "asset/png/Facebook.png",
+                            semanticLabel: 'Continue with Facebook',
                             height: 30.h,
                             width: 20.w,
                           ),
@@ -362,6 +364,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                           child: const Center(
                             child: Icon(
                               Icons.apple,
+                              semanticLabel: 'Continue with Apple',
                               color: Colors.white,
                               size: 20,
                             ),

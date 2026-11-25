@@ -86,10 +86,9 @@ class _SyptomsBoxState extends ConsumerState<SyptomsBox> {
                   ? const Color(0xffEBF9EE)
                   : const Color(0xffE4E6E7);
         case 'Blood Pressure':
-          color =
-              ref.watch(metricsStatusProvider).metricStatusModel?.bp == true
-                  ? const Color(0xffFFEAE6)
-                  : const Color(0xffE4E6E7);
+          color = ref.watch(metricsStatusProvider).metricStatusModel?.bp == true
+              ? const Color(0xffFFEAE6)
+              : const Color(0xffE4E6E7);
         default:
           color = const Color(0xffE4E6E7);
           {}
@@ -100,75 +99,104 @@ class _SyptomsBoxState extends ConsumerState<SyptomsBox> {
 
     screen = def?.pageFor?.call(widget.intialDate) ?? Container();
 
-    return InkWell(
-      onTap: () {
-        if (widget.metric == 'Menstruation and Ovulation') {
-          //TODO: here
-          ref.read(routeStateProvider).jumpToTab(3);
-          return;
-        }
-        Navigator.push(context, MaterialPageRoute(
-          builder: (context) {
-            return screen!;
-          },
-        ));
-        widget.onTap();
-      },
-      child: Container(
-        padding: EdgeInsets.all(10.w),
-        decoration: BoxDecoration(
-          color: ref.watch(metricsStatusProvider).status == Loader.loaded
-              ? getStatusColor()
-              : const Color(0xffE4E6E7),
-          borderRadius: BorderRadius.circular(15.r),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.max,
-          children: [
-            Container(
-              width: 40.w,
-              height: 35.h,
-              padding: EdgeInsets.symmetric(horizontal: 8.w),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(5.r),
-                color: AppColors.splash_underlay,
-              ),
-              child: Center(
-                child: SvgPicture.asset(
-                  'asset/svg/$image.svg',
-                  width: 20.w,
-                  height: 20.w,
+    // The tile's tint shows what is logged, but colour alone is not enough: say
+    // it in words too (and to screen readers).
+    final loaded = ref.watch(metricsStatusProvider).status == Loader.loaded;
+    final logged = loaded &&
+        widget.metric != 'Menstruation and Ovulation' &&
+        getStatusColor() != const Color(0xffE4E6E7);
+
+    return Semantics(
+      button: true,
+      label: widget.metric == 'Menstruation and Ovulation'
+          ? widget.metric
+          : '${widget.metric}, ${logged ? 'logged' : 'not logged yet'}',
+      child: InkWell(
+        onTap: () {
+          if (widget.metric == 'Menstruation and Ovulation') {
+            //TODO: here
+            ref.read(routeStateProvider).jumpToTab(3);
+            return;
+          }
+          Navigator.push(context, MaterialPageRoute(
+            builder: (context) {
+              return screen!;
+            },
+          ));
+          widget.onTap();
+        },
+        // The words are on the Semantics above; hide the pieces so they are not
+        // read twice, but keep the InkWell's tap action.
+        child: ExcludeSemantics(
+            child: Container(
+          padding: EdgeInsets.all(10.w),
+          decoration: BoxDecoration(
+            color: ref.watch(metricsStatusProvider).status == Loader.loaded
+                ? getStatusColor()
+                : const Color(0xffE4E6E7),
+            borderRadius: BorderRadius.circular(15.r),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.max,
+            children: [
+              Container(
+                width: 40.w,
+                height: 35.h,
+                padding: EdgeInsets.symmetric(horizontal: 8.w),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(5.r),
+                  color: AppColors.splash_underlay,
+                ),
+                child: Center(
+                  child: SvgPicture.asset(
+                    'asset/svg/$image.svg',
+                    width: 20.w,
+                    height: 20.w,
+                  ),
                 ),
               ),
-            ),
-            10.ph,
-            CustomText(
-              widget.metric,
-              maxline: 2,
-              color: const Color(0xff737B7D),
-              fontSize: 13.sp,
-              fontWeight: FontWeight.w700,
-            ),
-            const Spacer(),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Container(
-                  padding: EdgeInsets.all(5.w),
-                  decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(5.r)),
-                  child: Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 15.r,
-                  ),
-                )
-              ],
-            ),
-            10.ph
-          ],
-        ),
+              10.ph,
+              CustomText(
+                widget.metric,
+                maxline: 2,
+                color: const Color(0xff737B7D),
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w700,
+              ),
+              const Spacer(),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  if (logged)
+                    Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(Icons.check_circle,
+                          size: 16.r, color: const Color(0xff2A9341)),
+                      4.pw,
+                      Text('Logged',
+                          style: TextStyle(
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xff1F7A33))),
+                    ])
+                  else
+                    const SizedBox.shrink(),
+                  Container(
+                    padding: EdgeInsets.all(5.w),
+                    decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(5.r)),
+                    child: Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 15.r,
+                    ),
+                  )
+                ],
+              ),
+              10.ph
+            ],
+          ),
+        )),
       ),
     );
   }

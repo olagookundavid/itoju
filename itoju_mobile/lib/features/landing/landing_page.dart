@@ -33,54 +33,60 @@ class LandingPage extends ConsumerWidget {
 
     List<ItemConfig> navBarsItems() {
       const activeColor = AppColors.primaryColorPurple;
-      const inActiveColor = Colors.grey;
+      const inActiveColor = AppColors.hintGrey;
       return [
         ItemConfig(
-          inactiveIcon: SvgPicture.asset('asset/svg/home.svg'),
-          icon: SvgPicture.asset('asset/svg/home_full.svg'),
+          inactiveIcon: _labelled('Home', SvgPicture.asset('asset/svg/home.svg')),
+          icon: _labelled('Home', SvgPicture.asset('asset/svg/home_full.svg')),
           title: state.index == 0 ? ("Home") : null,
           iconSize: 30.r,
           activeForegroundColor: activeColor,
-          inactiveForegroundColor: Colors.grey,
-          textStyle: TextStyle(fontSize: 10.sp, fontWeight: FontWeight.w800),
+          inactiveForegroundColor: inActiveColor,
+          textStyle: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w800),
         ),
         ItemConfig(
-          inactiveIcon: SvgPicture.asset('asset/svg/analytics.svg'),
-          icon: SvgPicture.asset('asset/svg/analytics_full.svg'),
+          inactiveIcon: _labelled('Analytics', SvgPicture.asset('asset/svg/analytics.svg')),
+          icon: _labelled('Analytics', SvgPicture.asset('asset/svg/analytics_full.svg')),
           title: state.index == 1 ? ("Analytics") : null,
           iconSize: 30.r,
           activeForegroundColor: activeColor,
           inactiveForegroundColor: inActiveColor,
-          textStyle: TextStyle(fontSize: 10.sp, fontWeight: FontWeight.w800),
+          textStyle: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w800),
         ),
         ItemConfig(
-          icon: Icon(
-            Icons.add,
-            color: Colors.white,
-            size: 30.r,
-          ),
+          icon: _labelled(
+              'Add a log',
+              Icon(
+                Icons.add,
+                color: Colors.white,
+                size: 30.r,
+              )),
           activeForegroundColor: activeColor,
           inactiveForegroundColor: inActiveColor,
         ),
         ItemConfig(
-          inactiveIcon: SvgPicture.asset('asset/svg/calendar.svg'),
-          icon: SvgPicture.asset('asset/svg/calendar_full.svg'),
+          inactiveIcon: _labelled('Calendar', SvgPicture.asset('asset/svg/calendar.svg')),
+          icon: _labelled('Calendar', SvgPicture.asset('asset/svg/calendar_full.svg')),
           title: state.index == 3 ? ("Calendar") : null,
           iconSize: 30.r,
           activeForegroundColor: activeColor,
           inactiveForegroundColor: inActiveColor,
-          textStyle: TextStyle(fontSize: 10.sp, fontWeight: FontWeight.w800),
+          textStyle: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w800),
         ),
         ItemConfig(
-          inactiveIcon: Icon(
-            Icons.person_outline_rounded,
-            size: 25.r,
-            color: Colors.grey,
-          ),
-          icon: Icon(Icons.person,
-              size: 25.r, color: AppColors.primaryColorPurple),
+          inactiveIcon: _labelled(
+              'Profile',
+              Icon(
+                Icons.person_outline_rounded,
+                size: 25.r,
+                color: inActiveColor,
+              )),
+          icon: _labelled(
+              'Profile',
+              Icon(Icons.person,
+                  size: 25.r, color: AppColors.primaryColorPurple)),
           title: state.index == 4 ? ("Profile") : null,
-          textStyle: TextStyle(fontSize: 10.sp, fontWeight: FontWeight.w800),
+          textStyle: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w800),
           iconSize: 30.r,
           activeForegroundColor: activeColor,
           inactiveForegroundColor: inActiveColor,
@@ -131,3 +137,8 @@ class LandingPage extends ConsumerWidget {
     );
   }
 }
+
+/// Only the open tab shows its name on screen, so every tab is named for screen
+/// readers here; otherwise TalkBack reads the other three as unlabelled buttons.
+Widget _labelled(String label, Widget icon) =>
+    Semantics(label: label, child: icon);
