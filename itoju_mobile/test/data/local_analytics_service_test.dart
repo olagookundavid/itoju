@@ -127,4 +127,41 @@ void main() {
       expect(res['5']!.first['key'], 5);
     });
   });
+
+  group('LocalAnalyticsService food chart filter', () {
+    Future<void> eat(String date, {List<String> breakfast = const [], List<String> lunch = const []}) =>
+        db.into(db.foodMetrics).insert(FoodMetricsCompanion.insert(
+              id: IdMinter.v7(),
+              localUpdatedAt: DateTime.now(),
+              date: date,
+              breakfastTags: Value(breakfast),
+              lunchTags: Value(lunch),
+            ));
+
+    Map<String, int> totals(Map<String, List<Map<String, dynamic>>> res) {
+      final out = <String, int>{};
+      for (final day in res.values) {
+        for (final e in day) {
+          out[e['key'] as String] = (out[e['key']] ?? 0) + (e['value'] as int);
+        }
+      }
+      return out;
+    }
+
+    test('"General", the default, shows every tag', () async {
+      final today = fmt.format(DateTime.now());
+      await eat(today, breakfast: ['Dairy', 'Sugar'], lunch: ['Dairy']);
+
+      expect(totals(await service.foodTags7Days('General')), {'Dairy': 2, 'Sugar': 1});
+      expect(totals(await service.foodTags7Days(null)), {'Dairy': 2, 'Sugar': 1});
+      expect(totals(await service.foodTags7Days('')), {'Dairy': 2, 'Sugar': 1});
+    });
+
+    test('a specific tag still narrows the chart to that tag', () async {
+      final today = fmt.format(DateTime.now());
+      await eat(today, breakfast: ['Dairy', 'Sugar'], lunch: ['Dairy']);
+
+      expect(totals(await service.foodTags7Days('Sugar')), {'Sugar': 1});
+    });
+  });
 }

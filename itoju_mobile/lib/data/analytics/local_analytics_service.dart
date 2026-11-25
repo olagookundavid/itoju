@@ -266,7 +266,10 @@ class LocalAnalyticsService {
           ..where((t) => t.deletedAt.isNull() & filter(t)))
         .get();
 
-    final filterTag = (tag != null && tag.isNotEmpty) ? tag : null;
+    // "General" is the chart's default choice and means every tag, not a tag of
+    // its own (no meal can be tagged "General", so filtering on it hid everything).
+    final filterTag =
+        (tag != null && tag.isNotEmpty && tag != 'General') ? tag : null;
 
     // bucket -> (tag -> count)
     final byBucket = <int, Map<String, int>>{};
