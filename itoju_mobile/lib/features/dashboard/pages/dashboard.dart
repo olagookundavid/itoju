@@ -74,6 +74,8 @@ class _DashBoardScreenState extends ConsumerState<DashBoardScreen>
     final key = todayKey();
     if (ref.read(todayKeyProvider) != key) {
       ref.read(todayKeyProvider.notifier).state = key;
+      // A new day: "Today Points" must start again from the new day's points.
+      ref.read(pointProvider.notifier).getPoint();
     }
   }
 

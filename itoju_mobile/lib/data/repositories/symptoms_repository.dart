@@ -80,7 +80,9 @@ class SymptomsRepository {
       return false; // live duplicate
     }
     if (existing != null) {
-      // revive tombstone, preserving its severities
+      // Revive a tombstone, keeping its severities. No new points: deleting an
+      // entry does not take its points back, so adding it again would otherwise
+      // pay +10 every time round.
       await (_db.update(_db.symptomMetrics)..where((t) => t.id.equals(id)))
           .write(SymptomMetricsCompanion(
         deletedAt: const Value(null),
@@ -88,6 +90,7 @@ class SymptomsRepository {
         localUpdatedAt: Value(now),
         syncState: const Value('pending'),
       ));
+      return true;
     } else {
       await _db.into(_db.symptomMetrics).insert(SymptomMetricsCompanion.insert(
             id: id,
