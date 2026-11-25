@@ -20,7 +20,10 @@ import 'package:itoju_mobile/features/metrics/pages/medication_reminders.dart';
 import 'package:itoju_mobile/features/settings/pages/daily_checkins.dart';
 import 'package:itoju_mobile/features/settings/pages/set_body_data.dart';
 import 'package:itoju_mobile/features/settings/pages/set_menses.dart';
+import 'package:itoju_mobile/features/auth/pages/signUp_Page.dart.dart' show Terms;
+import 'package:itoju_mobile/features/widgets/dialog.dart';
 import 'package:itoju_mobile/features/settings/pages/water_reminders.dart';
+import 'package:itoju_mobile/features/settings/widgets/about_section.dart';
 import 'package:itoju_mobile/features/widgets/backup_first.dart';
 import 'package:itoju_mobile/features/widgets/backup_notice.dart';
 import 'package:itoju_mobile/features/settings/widgets/settings_tile.dart';
@@ -374,6 +377,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               SizedBox(height: 20.h),
               const BackupNotice(),
               _cloudSyncSection(),
+              SizedBox(height: 28.h),
+              AboutSection(onTerms: () => customDialog(context, const Terms())),
               SizedBox(height: 28.h),
               _dangerZoneSection(),
               // Trailing breathing room so the last tile's subtitle isn't
