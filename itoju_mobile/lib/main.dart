@@ -12,6 +12,8 @@ import 'package:itoju_mobile/features/auth/pages/app_lock.dart';
 import 'package:itoju_mobile/features/auth/pages/auth_gate.dart';
 import 'package:itoju_mobile/core/Storage/storage_class.dart';
 import 'package:itoju_mobile/data/repositories/settings_repository.dart';
+import 'package:itoju_mobile/core/helpers/logger.dart';
+import 'package:itoju_mobile/services/crash_reporting.dart';
 import 'package:itoju_mobile/services/reminder_coordinator.dart';
 import 'package:itoju_mobile/services/streak_celebrator.dart';
 import 'package:itoju_mobile/firebase_options.dart';
@@ -22,9 +24,18 @@ import 'package:toastification/toastification.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  // Firebase is only needed for Google sign-in and crash reports: if it cannot
+  // start, the app still works (it is local-first), so don't die on the splash.
+  var firebaseReady = false;
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    firebaseReady = true;
+  } catch (e) {
+    debugLog('Firebase did not start: $e');
+  }
+  if (firebaseReady) await startCrashReporting();
   await Hive.initFlutter();
   await Hive.openBox(HiveKeys.appBox);
   await FastCachedImageConfig.init(clearCacheAfter: const Duration(days: 3));

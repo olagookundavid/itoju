@@ -51,6 +51,7 @@ dependencies:
   flutter_local_notifications: ^18.0.1
   timezone: ^0.10.1
   flutter_timezone: ^4.1.1
+  firebase_crashlytics: 4.3.4
   # purchases_flutter: ^8.0.0  # RevenueCat IAP — re-enable with AGP >= 8.6 (see purchase_service.dart)
 
 dev_dependencies:
