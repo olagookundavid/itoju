@@ -1,6 +1,5 @@
 class Images {
   // ignore: constant_identifier_names
-  static const String DecisionPage = "asset/png/Rectangle 196.png";
   // The Itoju app icon/logo (bundled; the old "images/itoju_icon.png" path was
   // never in the pubspec asset list).
   static const String startIcon = "asset/png/itojuicon.png";
