@@ -74,6 +74,10 @@ class HiveKeys {
   static const waterEndMinutes = 'waterEndMinutes';
   static const waterIntervalMinutes = 'waterIntervalMinutes';
 
+  /// True while the signed-in account was created with Google: it has a random
+  /// password the person never saw, so Change Password has nothing to change.
+  static const signedInWithGoogle = 'signedInWithGoogle';
+
   /// Set once the person dismisses (or acts on) the Home card about water
   /// reminders (app 1.4.1).
   static const waterCardSeen = 'waterCardSeen';

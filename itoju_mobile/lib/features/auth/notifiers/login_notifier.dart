@@ -50,6 +50,7 @@ class LoginNotifier extends StateNotifier<LoginState> {
           await SecureStore.write(SecureKeys.password, null);
         }
         await HiveStorage.put(HiveKeys.userName, email);
+        await HiveStorage.put(HiveKeys.signedInWithGoogle, false);
         final switchPending = await _activateSync(body['user_id'] as String?);
         state = state.copyWith(
           loadStatus: Loader.loaded,
@@ -88,6 +89,7 @@ class LoginNotifier extends StateNotifier<LoginState> {
           body['data'] != null &&
           body['data']['token'] != null) {
         await SecureStore.write(SecureKeys.token, body['data']['token']);
+        await HiveStorage.put(HiveKeys.signedInWithGoogle, true);
         final switchPending = await _activateSync(body['user_id'] as String?);
         state = state.copyWith(loadStatus: Loader.loaded);
         return ApiResponse(

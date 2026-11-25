@@ -301,7 +301,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               //         },
               //       ));
               //     }),
-              if (_loggedIn)
+              // A Google account has no password the person knows, so there is
+              // nothing to change (and a wrong "current password" would fail).
+              if (_loggedIn && HiveStorage.get(HiveKeys.signedInWithGoogle) != true)
                 SettingsTile(
                     image: 'padlock',
                     text: 'Change Password',
