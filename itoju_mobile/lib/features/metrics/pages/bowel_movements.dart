@@ -144,7 +144,9 @@ class _BowelMovementState extends ConsumerState<BowelMovement> {
                                           .watch(bowelProvider)
                                           .bowelModels![index];
 
+                                      // Keyed by record (see Sleep).
                                       return BowelList(
+                                          key: ValueKey(bowelMetric.id),
                                           isNew: false,
                                           bowelModel: bowelMetric,
                                           date: DateFormat('yyyy-MM-dd')

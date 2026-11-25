@@ -157,7 +157,9 @@ class _ExercisePageState extends ConsumerState<ExercisePage> {
                                             .watch(exerciseProvider)
                                             .exerciseModel![index];
 
+                                        // Keyed by record (see Sleep).
                                         return ExerciseList(
+                                            key: ValueKey(exerciseMetric.id),
                                             exerciseMetric: exerciseMetric,
                                             date: DateFormat('yyyy-MM-dd')
                                                 .format(selectedDate));

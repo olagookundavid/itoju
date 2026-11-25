@@ -233,8 +233,11 @@ class _UrineListState extends ConsumerState<UrineList> {
                         10.ph,
                         InkWell(
                           onTap: () async {
+                            final picked = await showOnlyTimePicker(
+                                context: context, initialDate: time);
+                            if (picked == null) return; // cancelled: keep the time
                             isSaveVisible = true;
-                            time = await showOnlyTimePicker(context: context);
+                            time = picked;
                             timeValue =
                                 DateFormatter.formatTime(time.toString());
                             setState(() {});

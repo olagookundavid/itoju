@@ -114,32 +114,22 @@ Future<DateTime?> showDateTimePicker({
         );
 }
 
-Future<DateTime> showOnlyTimePicker({
+/// Asks for a time of day, opening at [initialDate]'s time (or now). Returns
+/// null if the person cancels, so the caller keeps whatever time it had.
+Future<DateTime?> showOnlyTimePicker({
   required BuildContext context,
   String? text,
   DateTime? initialDate,
-  DateTime? firstDate,
-  DateTime? lastDate,
 }) async {
-  initialDate = DateTime.now();
-  firstDate ??= initialDate.subtract(const Duration(days: 365 * 100));
-  lastDate ??= firstDate.add(const Duration(days: 365 * 200));
-
+  final start = initialDate ?? DateTime.now();
   final TimeOfDay? selectedTime = await showTimePicker(
     helpText: text,
     context: context,
-    initialTime: TimeOfDay.fromDateTime(DateTime.now()),
+    initialTime: TimeOfDay.fromDateTime(start),
   );
-
-  return selectedTime == null
-      ? initialDate
-      : DateTime(
-          initialDate.year,
-          initialDate.month,
-          initialDate.day,
-          selectedTime.hour,
-          selectedTime.minute,
-        );
+  if (selectedTime == null) return null;
+  final now = DateTime.now();
+  return DateTime(now.year, now.month, now.day, selectedTime.hour, selectedTime.minute);
 }
 
 Future<DateTime?> showCustomDatePicker({

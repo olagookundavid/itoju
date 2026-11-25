@@ -144,7 +144,9 @@ class _SymptomsPageState extends ConsumerState<SymptomsPage> {
                                             .watch(symsProvider)
                                             .symsMetricModels![index];
 
+                                        // Keyed by record (see Sleep).
                                         return SymptomsList(
+                                            key: ValueKey(symsMetric.id),
                                             symsMetric: symsMetric,
                                             date: DateFormat('yyyy-MM-dd')
                                                 .format(selectedDate));

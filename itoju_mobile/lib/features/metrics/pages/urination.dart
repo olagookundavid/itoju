@@ -143,7 +143,12 @@ class _UrineMovementState extends ConsumerState<UrineMovement> {
                                           .watch(urineProvider)
                                           .urineModels![index];
 
+                                      // Keyed by record, as on Sleep: an unkeyed card
+                                      // keeps the previous record's values after a
+                                      // delete or re-sort, and Save would write them
+                                      // onto this one.
                                       return UrineList(
+                                          key: ValueKey(urineMetric.id),
                                           isNew: false,
                                           urineModel: urineMetric,
                                           date: DateFormat('yyyy-MM-dd')
