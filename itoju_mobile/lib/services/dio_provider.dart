@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:itoju_mobile/core/helpers/logger.dart';
 import 'package:itoju_mobile/core/Storage/secure_store.dart';
+import 'package:itoju_mobile/core/Storage/storage_class.dart';
 import 'package:itoju_mobile/core/auth/session.dart';
 
 ///
@@ -103,6 +104,8 @@ class AppInterceptor extends Interceptor {
     _clearing = true;
     // Clears the session token only; local health data is untouched.
     await Session.clearLocal();
+    // Remember that the app did this, not the person, so they can be told.
+    await HiveStorage.put(HiveKeys.sessionExpired, true);
     _clearing = false;
   }
 }

@@ -58,6 +58,7 @@ class Session {
     if (!keep) await HiveStorage.delete(HiveKeys.userName);
     await HiveStorage.delete(HiveKeys.profileCache);
     await HiveStorage.delete(HiveKeys.signedInWithGoogle);
+    await HiveStorage.delete(HiveKeys.sessionExpired);
   }
 
   /// Startup hygiene: a password may only be stored while biometric sign-in is

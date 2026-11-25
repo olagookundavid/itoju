@@ -21,6 +21,7 @@ import 'package:itoju_mobile/features/settings/pages/daily_checkins.dart';
 import 'package:itoju_mobile/features/settings/pages/set_body_data.dart';
 import 'package:itoju_mobile/features/settings/pages/set_menses.dart';
 import 'package:itoju_mobile/features/settings/pages/water_reminders.dart';
+import 'package:itoju_mobile/features/widgets/backup_notice.dart';
 import 'package:itoju_mobile/features/settings/widgets/settings_tile.dart';
 import 'package:itoju_mobile/features/widgets/back_button.dart';
 import 'package:itoju_mobile/features/widgets/custom_text.dart';
@@ -370,6 +371,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 ],
               ),
               SizedBox(height: 20.h),
+              const BackupNotice(),
               _cloudSyncSection(),
               SizedBox(height: 28.h),
               _dangerZoneSection(),
@@ -534,6 +536,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             'backing up.',
       SyncOutcome.offlineOrServerError =>
         "Couldn't reach the server — check your connection and try again",
+      SyncOutcome.sessionExpired =>
+        'You were signed out. Sign in again to back up your data.',
+      SyncOutcome.serverError =>
+        "The server had a problem. Your data is safe on this phone; "
+            'try again later.',
       SyncOutcome.busy => 'A backup is already in progress',
     };
     ScaffoldMessenger.of(context).showSnackBar(

@@ -74,6 +74,11 @@ class HiveKeys {
   static const waterEndMinutes = 'waterEndMinutes';
   static const waterIntervalMinutes = 'waterIntervalMinutes';
 
+  /// Set when the server refused the session token (it expired or was revoked)
+  /// and the app signed the person out on its own, so Home and Settings can tell
+  /// them backups have paused. Cleared on the next sign-in or sign-out.
+  static const sessionExpired = 'sessionExpired';
+
   /// True while the signed-in account was created with Google: it has a random
   /// password the person never saw, so Change Password has nothing to change.
   static const signedInWithGoogle = 'signedInWithGoogle';

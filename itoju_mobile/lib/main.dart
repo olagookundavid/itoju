@@ -17,6 +17,7 @@ import 'package:itoju_mobile/services/crash_reporting.dart';
 import 'package:itoju_mobile/services/reminder_coordinator.dart';
 import 'package:itoju_mobile/services/streak_celebrator.dart';
 import 'package:itoju_mobile/firebase_options.dart';
+import 'package:itoju_mobile/sync/backup_soon.dart';
 import 'package:itoju_mobile/sync/online_tasks.dart';
 import 'package:itoju_mobile/sync/purchase_service.dart';
 import 'package:itoju_mobile/sync/sync_scheduler.dart';
@@ -75,6 +76,8 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     // connectivity-regained sync trigger.
     ref.read(purchaseServiceProvider).configure();
     ref.read(syncSchedulerProvider).start();
+    // A few minutes after the person logs something, back it up.
+    ref.read(backupSoonProvider).start();
     // 1.1 -> 1.2: convert whole-number inches / pounds into the new cm / kg
     // columns once (needs the unit from Hive, which the DB upgrade can't see).
     ref

@@ -47,6 +47,7 @@ class LoginNotifier extends StateNotifier<LoginState> {
         // is stored ONLY if the user opted in to biometric sign-in; otherwise any
         // stray copy is removed.
         await SecureStore.write(SecureKeys.token, body['data']['token']);
+        await HiveStorage.delete(HiveKeys.sessionExpired);
         final switchPending = await _activateSync(body['user_id'] as String?);
         // Only remember this person's email (and password, for biometrics) once
         // it is clear they are the account this phone belongs to. If it is a
@@ -98,6 +99,7 @@ class LoginNotifier extends StateNotifier<LoginState> {
           body['data'] != null &&
           body['data']['token'] != null) {
         await SecureStore.write(SecureKeys.token, body['data']['token']);
+        await HiveStorage.delete(HiveKeys.sessionExpired);
         final switchPending = await _activateSync(body['user_id'] as String?);
         if (!switchPending) {
           await HiveStorage.put(HiveKeys.signedInWithGoogle, true);
