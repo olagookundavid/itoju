@@ -176,7 +176,7 @@ class _Food7DaysChartState extends ConsumerState<Food7DaysChart> {
               ),
               ColorTile(
                 color: getColorForFoodDiary('Dairy'),
-                text: 'Diary',
+                text: 'Dairy',
               ),
               ColorTile(
                 color: getColorForFoodDiary('Soy'),

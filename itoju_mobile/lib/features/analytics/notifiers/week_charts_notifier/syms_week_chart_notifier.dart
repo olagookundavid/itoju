@@ -1,3 +1,4 @@
+import 'package:itoju_mobile/features/analytics/year_for_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:itoju_mobile/data/analytics/local_analytics_service.dart';
 import 'package:itoju_mobile/features/widgets/constants.dart';
@@ -16,7 +17,7 @@ class SymsWeekChartProvider extends StateNotifier<SymsWeekChartState> {
   Future<void> getSymsWeekDaysChart(int symsId, int month) async {
     state = state.copyWith(status: Loader.loading);
     try {
-      final year = DateTime.now().year;
+      final year = yearForMonth(month, DateTime.now());
       final data = await service.symsWeek(symsId, month, year);
       final peak =
           await service.symsWeek(symsId, month, year, peak: true);

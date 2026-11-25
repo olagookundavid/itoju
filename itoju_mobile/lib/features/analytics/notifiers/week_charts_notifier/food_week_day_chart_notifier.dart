@@ -1,3 +1,4 @@
+import 'package:itoju_mobile/features/analytics/year_for_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:itoju_mobile/data/analytics/local_analytics_service.dart';
@@ -19,7 +20,7 @@ class FoodDiaryWeekChartProvider extends StateNotifier<FoodDiary7ChartState> {
   Future<void> getFoodDiaryWeekDaysChart(String tag, int month) async {
     state = state.copyWith(status: Loader.loading);
     try {
-      final year = DateTime.now().year;
+      final year = yearForMonth(month, DateTime.now());
       final data = await service.foodTagsWeek(tag, month, year);
       final foodDiary7ChartModel = FoodDiary7ChartModel.fromMap(data);
       state = state.copyWith(

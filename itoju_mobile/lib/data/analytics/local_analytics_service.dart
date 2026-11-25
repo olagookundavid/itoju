@@ -219,7 +219,8 @@ class LocalAnalyticsService {
   }
 
   // ========================================================================
-  // EXERCISE: SUM(no_of_times) per bucket, zero-backfilled.
+  // EXERCISE: SUM(no_of_times) per bucket, zero-backfilled; an entry with no
+  // count counts as one session.
   // ========================================================================
 
   Future<Map<String, num>> _exerciseAggregate(
@@ -234,7 +235,9 @@ class LocalAnalyticsService {
     final sums = <int, int>{};
     for (final r in rows) {
       final b = bucketOf(r.date);
-      sums[b] = (sums[b] ?? 0) + r.noOfTimes;
+      // A logged exercise counts at least once even if no count was typed (most
+      // people just add the exercise and its times), so it shows on the chart.
+      sums[b] = (sums[b] ?? 0) + (r.noOfTimes > 0 ? r.noOfTimes : 1);
     }
 
     final out = <String, num>{};

@@ -268,7 +268,7 @@ class _FoodMonthChartState extends ConsumerState<FoodMonthChart> {
               ),
               ColorTile(
                 color: getColorForFoodDiary('Dairy'),
-                text: 'Diary',
+                text: 'Dairy',
               ),
               ColorTile(
                 color: getColorForFoodDiary('Soy'),

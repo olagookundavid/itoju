@@ -220,4 +220,29 @@ void main() {
       expect(await service.symsMonth(1, 2026, peak: true), isEmpty);
     });
   });
+
+  group('LocalAnalyticsService exercise chart', () {
+    Future<void> exercise(String date, int times) =>
+        db.into(db.exerciseMetrics).insert(ExerciseMetricsCompanion.insert(
+              id: IdMinter.v7(),
+              localUpdatedAt: DateTime.now(),
+              date: date,
+              noOfTimes: Value(times),
+            ));
+
+    test('an exercise logged without a count still shows, as one session', () async {
+      final today = fmt.format(DateTime.now());
+      await exercise(today, 0);
+      final res = await service.exercise7Days();
+      expect(res.values.fold<num>(0, (a, b) => a + b), 1);
+    });
+
+    test('a typed count is still used', () async {
+      final today = fmt.format(DateTime.now());
+      await exercise(today, 3);
+      await exercise(today, 0);
+      final res = await service.exercise7Days();
+      expect(res.values.fold<num>(0, (a, b) => a + b), 4);
+    });
+  });
 }

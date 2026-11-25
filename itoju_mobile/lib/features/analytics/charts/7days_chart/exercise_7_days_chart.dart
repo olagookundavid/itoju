@@ -69,7 +69,7 @@ class _Exercise7DaysChartState extends ConsumerState<Exercise7DaysChart> {
                             titlesData: FlTitlesData(
                               leftTitles: AxisTitles(
                                   axisNameWidget: CustomText(
-                                    'Average Total Exercises',
+                                    'Exercise sessions',
                                     fontSize: 10.sp,
                                     fontWeight: FontWeight.w500,
                                     color: AppColors.primaryColorPurple,
