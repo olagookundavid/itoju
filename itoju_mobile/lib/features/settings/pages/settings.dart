@@ -21,6 +21,7 @@ import 'package:itoju_mobile/features/settings/pages/daily_checkins.dart';
 import 'package:itoju_mobile/features/settings/pages/set_body_data.dart';
 import 'package:itoju_mobile/features/settings/pages/set_menses.dart';
 import 'package:itoju_mobile/features/settings/pages/water_reminders.dart';
+import 'package:itoju_mobile/features/widgets/backup_first.dart';
 import 'package:itoju_mobile/features/widgets/backup_notice.dart';
 import 'package:itoju_mobile/features/settings/widgets/settings_tile.dart';
 import 'package:itoju_mobile/features/widgets/back_button.dart';
@@ -633,6 +634,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   Future<void> _eraseData() async {
     final unlocked = await LocalAuthApi.unlockApp();
     if (!unlocked || !mounted) return;
+    // Anything logged since the last backup is lost for good: offer to save it.
+    if (!await offerBackupFirst(context, ref) || !mounted) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -708,8 +711,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Permanently deletes your account and ALL backed-up data '
-                    'for every device. This cannot be undone.',
+                    'Permanently deletes your account, ALL backed-up data for '
+                    'every device, and the health data on this phone. This '
+                    'cannot be undone.',
                   ),
                   SizedBox(height: 16.h),
                   const Text('Type DELETE to confirm.'),

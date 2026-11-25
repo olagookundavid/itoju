@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:itoju_mobile/core/Storage/secure_store.dart';
 import 'package:itoju_mobile/features/auth/notifiers/login_notifier.dart';
+import 'package:itoju_mobile/sync/sync_engine.dart';
 
 /// Shared "this device is linked to another account" prompt.
 ///
@@ -17,6 +18,11 @@ import 'package:itoju_mobile/features/auth/notifiers/login_notifier.dart';
 /// the previous account's data is left untouched.
 Future<bool> showAccountSwitchDialog(
     BuildContext context, WidgetRef ref) async {
+  // Entries the previous account never backed up would be lost with the erase.
+  // They can't be backed up from here (the new account is signed in now, and
+  // they must not be uploaded to it), so say so and point to the way out.
+  final unsaved = await ref.read(syncEngineProvider).hasPending();
+  if (!context.mounted) return false;
   final erase = await showDialog<bool>(
     context: context,
     barrierDismissible: false,
@@ -25,7 +31,10 @@ Future<bool> showAccountSwitchDialog(
       content: Text(
         'This device is linked to another account. To sign in with this '
         "account, the previous account's health data on this device must be "
-        'erased.',
+        'erased.'
+        '${unsaved ? '\n\nSome of that data has not been backed up yet and will be '
+            'lost. To keep it, cancel, sign back in to the previous account and '
+            'back up first.' : ''}',
         style: TextStyle(fontSize: 15.sp),
       ),
       actions: [
