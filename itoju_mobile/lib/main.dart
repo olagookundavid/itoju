@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:itoju_mobile/core/auth/session.dart';
+import 'package:itoju_mobile/core/helpers/screen_privacy.dart';
 import 'package:itoju_mobile/features/auth/pages/app_lock.dart';
 import 'package:itoju_mobile/features/auth/pages/auth_gate.dart';
 import 'package:itoju_mobile/core/Storage/storage_class.dart';
@@ -39,6 +40,8 @@ Future<void> main() async {
   if (firebaseReady) await startCrashReporting();
   await Hive.initFlutter();
   await Hive.openBox(HiveKeys.appBox);
+  // App Lock is on by default; keep health entries out of the recent-apps preview.
+  await ScreenPrivacy.hideInRecents(Session.isAppLockEnabled());
   await FastCachedImageConfig.init(clearCacheAfter: const Duration(days: 3));
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
