@@ -154,6 +154,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                   filled: true,
                   title: "Email Address",
                   hintText: "Enter your email",
+                  inputType: TextInputType.emailAddress,
                   controller: emailController,
                   valdator: (value) {
                     if (value!.isEmpty) {
@@ -225,7 +226,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                     text: 'Login',
                     loading: status.loadStatus == Loader.loading,
                     onPressed: () async {
-                      if (emailController.text.isEmpty ||
+                      if (emailController.text.trim().isEmpty ||
                           passwordController.text.isEmpty) {
                         getAlert('Email and Password must not be empty');
 

@@ -36,7 +36,7 @@ class RegisterNotifier extends StateNotifier<RegisterState> {
         "first_name": fname,
         "last_name": lname,
         "dob": "${dob.toIso8601String()}Z",
-        "email": email,
+        "email": email.trim(),
         "password": password
       });
 

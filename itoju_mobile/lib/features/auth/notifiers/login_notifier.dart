@@ -31,6 +31,9 @@ class LoginNotifier extends StateNotifier<LoginState> {
   final Future<String> Function() _biometricAuth;
 
   Future<ApiResponse> login(String email, String password) async {
+    // Many keyboards add a space after a suggested word; an email with a trailing
+    // space is never what the person meant, and the server would not match it.
+    email = email.trim();
     state = state.copyWith(loadStatus: Loader.loading);
     try {
       final formData = {

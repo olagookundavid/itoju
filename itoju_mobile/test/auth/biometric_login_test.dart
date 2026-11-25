@@ -13,6 +13,7 @@ import 'package:itoju_mobile/data/db/app_database.dart';
 import 'package:itoju_mobile/data/providers.dart';
 import 'package:itoju_mobile/features/auth/notifiers/change_password_notifier.dart';
 import 'package:itoju_mobile/features/auth/notifiers/login_notifier.dart';
+import 'package:itoju_mobile/features/auth/notifiers/signup_notifier.dart';
 
 /// Biometric sign-in is OPT-IN. The password is only kept (in the platform
 /// keystore) while the user has switched the feature on; it survives logout and
@@ -240,6 +241,38 @@ void main() {
       await changer(okDio())
           .changePassword('old-pass-123', 'brand-new-2', 'brand-new-2');
       expect(await SecureStore.read(SecureKeys.password), isNull);
+    });
+  });
+
+  group('email handling', () {
+    test('a trailing space on the email (a keyboard suggestion) is not sent', () async {
+      await notifier(fakeServerDio()).login('a@b.com ', 'secret-pass-1');
+      expect(lastLoginBody['email'], 'a@b.com');
+    });
+
+    test('and the remembered email is the clean one', () async {
+      await notifier(fakeServerDio()).login('  a@b.com\t', 'secret-pass-1');
+      expect(HiveStorage.get(HiveKeys.userName), 'a@b.com');
+    });
+
+    test('a password is sent exactly as typed, spaces included', () async {
+      await notifier(fakeServerDio()).login('a@b.com', ' pass word ');
+      expect(lastLoginBody['password'], ' pass word ');
+    });
+
+    test('signing up trims the email too', () async {
+      Map? body;
+      final dio = Dio()
+        ..interceptors.add(InterceptorsWrapper(onRequest: (o, h) {
+          body = o.data as Map;
+          h.resolve(Response(
+              requestOptions: o, statusCode: 201, data: {'message': 'created'}));
+        }));
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final register = container.read(Provider((ref) => RegisterNotifier(ref, dio)));
+      await register.register('Ada', 'Obi', ' ada@b.com ', DateTime(1990, 1, 1), 'pw-12345');
+      expect(body?['email'], 'ada@b.com');
     });
   });
 }

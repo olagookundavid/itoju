@@ -175,6 +175,7 @@ class _SignUpPageState extends State<SignUpPage> {
                         filled: true,
                         title: "Email Address",
                         hintText: "Enter Email",
+                        inputType: TextInputType.emailAddress,
                         controller: emailController,
                         valdator: (value) {
                           if (value!.isEmpty) {
