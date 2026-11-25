@@ -1,3 +1,4 @@
+import 'package:itoju_mobile/features/widgets/confirm_delete.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -413,6 +414,7 @@ class _UrineListState extends ConsumerState<UrineList> {
                     if (!widget.isNew)
                       IconButton(
                           onPressed: () async {
+                            if (!await confirmDelete(context, 'urine entry')) return;
                             final response = await ref
                                 .read(urineProvider.notifier)
                                 .deleteSymsMetric(widget.urineModel.id!);

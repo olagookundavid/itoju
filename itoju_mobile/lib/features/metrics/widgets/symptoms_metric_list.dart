@@ -1,3 +1,4 @@
+import 'package:itoju_mobile/features/widgets/confirm_delete.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -241,6 +242,7 @@ class _SymptomsListState extends ConsumerState<SymptomsList> {
                     const Spacer(flex: 2),
                     IconButton(
                         onPressed: () async {
+                          if (!await confirmDelete(context, 'symptom entry')) return;
                           final response = await ref
                               .read(symsProvider.notifier)
                               .deleteSymsMetric(widget.symsMetric.id!);

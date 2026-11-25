@@ -119,7 +119,19 @@ void main() {
     expect([rows[0].systolic, rows[0].diastolic, rows[0].pulse], [138, 88, 74]);
     expect(find.text('138/88'), findsOneWidget);
 
+    // A mis-tap on the bin asks first; cancelling keeps the reading.
     await tester.tap(find.byTooltip('Delete reading'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete this reading?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('cancelDelete')));
+    await tester.pumpAndSettle();
+    rows = await db.select(db.bpMetrics).get();
+    expect(rows.single.deletedAt, isNull);
+    expect(find.text('138/88'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Delete reading'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirmDelete')));
     await tester.pumpAndSettle();
     rows = await db.select(db.bpMetrics).get();
     expect(rows.single.deletedAt, isNotNull);
