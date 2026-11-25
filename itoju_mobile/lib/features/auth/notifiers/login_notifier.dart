@@ -47,14 +47,20 @@ class LoginNotifier extends StateNotifier<LoginState> {
         // is stored ONLY if the user opted in to biometric sign-in; otherwise any
         // stray copy is removed.
         await SecureStore.write(SecureKeys.token, body['data']['token']);
-        if (Session.isBiometricLoginEnabled()) {
-          await SecureStore.write(SecureKeys.password, password);
-        } else {
-          await SecureStore.write(SecureKeys.password, null);
-        }
-        await HiveStorage.put(HiveKeys.userName, email);
-        await HiveStorage.put(HiveKeys.signedInWithGoogle, false);
         final switchPending = await _activateSync(body['user_id'] as String?);
+        // Only remember this person's email (and password, for biometrics) once
+        // it is clear they are the account this phone belongs to. If it is a
+        // different account the person may still cancel, and then the phone must
+        // be exactly as the previous owner left it.
+        if (!switchPending) {
+          if (Session.isBiometricLoginEnabled()) {
+            await SecureStore.write(SecureKeys.password, password);
+          } else {
+            await SecureStore.write(SecureKeys.password, null);
+          }
+          await HiveStorage.put(HiveKeys.userName, email);
+          await HiveStorage.put(HiveKeys.signedInWithGoogle, false);
+        }
         state = state.copyWith(
           loadStatus: Loader.loaded,
         );
@@ -92,8 +98,10 @@ class LoginNotifier extends StateNotifier<LoginState> {
           body['data'] != null &&
           body['data']['token'] != null) {
         await SecureStore.write(SecureKeys.token, body['data']['token']);
-        await HiveStorage.put(HiveKeys.signedInWithGoogle, true);
         final switchPending = await _activateSync(body['user_id'] as String?);
+        if (!switchPending) {
+          await HiveStorage.put(HiveKeys.signedInWithGoogle, true);
+        }
         state = state.copyWith(loadStatus: Loader.loaded);
         return ApiResponse(
             successMessage: body['message'],

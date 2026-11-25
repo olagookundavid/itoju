@@ -275,4 +275,49 @@ void main() {
       expect(body?['email'], 'ada@b.com');
     });
   });
+
+  group('signing in as a different account, then cancelling', () {
+    Dio dioFor(String userId) {
+      final dio = Dio();
+      dio.interceptors.add(InterceptorsWrapper(onRequest: (o, h) {
+        h.resolve(Response(requestOptions: o, statusCode: 200, data: {
+          'message': 'Successfully logged in User',
+          'user_id': userId,
+          'data': {'token': 'SESSION-TOKEN'},
+        }));
+      }));
+      return dio;
+    }
+
+    test('leaves the phone owner\'s remembered email and password alone', () async {
+      await Session.setBiometricLoginEnabled(true);
+      await HiveStorage.put(HiveKeys.userName, 'owner@b.com');
+      await SecureStore.write(SecureKeys.password, 'owner-password');
+      await SecureStore.write(SecureKeys.boundServerUserId, 'owner-id');
+
+      final res = await notifier(dioFor('someone-else'))
+          .login('visitor@b.com', 'visitor-password');
+
+      expect(res.data?['accountSwitch'], isTrue, reason: 'the switch prompt is needed');
+      expect(HiveStorage.get(HiveKeys.userName), 'owner@b.com');
+      expect(await SecureStore.read(SecureKeys.password), 'owner-password');
+    });
+
+    test('the same account signing in again is remembered as usual', () async {
+      await Session.setBiometricLoginEnabled(true);
+      await SecureStore.write(SecureKeys.boundServerUserId, 'owner-id');
+
+      final res = await notifier(dioFor('owner-id')).login('owner@b.com', 'pw-1');
+
+      expect(res.data?['accountSwitch'], isFalse);
+      expect(HiveStorage.get(HiveKeys.userName), 'owner@b.com');
+      expect(await SecureStore.read(SecureKeys.password), 'pw-1');
+    });
+
+    test('a first sign-in on a fresh phone is remembered', () async {
+      final res = await notifier(dioFor('first-id')).login('new@b.com', 'pw-1');
+      expect(res.data?['accountSwitch'], isFalse);
+      expect(HiveStorage.get(HiveKeys.userName), 'new@b.com');
+    });
+  });
 }
