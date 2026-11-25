@@ -10,6 +10,7 @@ import 'package:itoju_mobile/features/analytics/charts/syms_chart_bottom_sheet.d
 import 'package:itoju_mobile/features/analytics/notifiers/week_charts_notifier/syms_week_chart_notifier.dart';
 import 'package:itoju_mobile/features/analytics/widgets/helper_funcs.dart';
 import 'package:itoju_mobile/features/metrics/notifiers/symptoms_notifier.dart';
+import 'package:itoju_mobile/features/analytics/widgets/peak_rods.dart';
 import 'package:itoju_mobile/features/widgets/app_loader.dart';
 import 'package:itoju_mobile/features/widgets/constants.dart';
 import 'package:itoju_mobile/features/widgets/custom_text.dart';
@@ -111,6 +112,7 @@ class _SymptomsWeekChartState extends ConsumerState<SymptomsWeekChart> {
           ),
         ),
         15.ph,
+        const SeverityLegend(),
         state.status == Loader.loading
             ? const AppLoader()
             : state.status == Loader.error
@@ -138,7 +140,7 @@ class _SymptomsWeekChartState extends ConsumerState<SymptomsWeekChart> {
                               show: false,
                             ),
                             gridData: const FlGridData(show: false),
-                            barGroups: [
+                            barGroups: withPeakRods([
                               BarChartGroupData(
                                 x: 0,
                                 barRods: [
@@ -172,11 +174,12 @@ class _SymptomsWeekChartState extends ConsumerState<SymptomsWeekChart> {
                                         .toDouble(),
                                     color: const Color(0xffE34131))
                               ]),
-                            ],
+                            ], state.symsWeekChartModel!.peak,
+                                (g) => '${g.x + 1}'),
                             titlesData: FlTitlesData(
                               leftTitles: AxisTitles(
                                   axisNameWidget: CustomText(
-                                    'Average Pain Level',
+                                    'Severity (0-10)',
                                     fontSize: 10.sp,
                                     fontWeight: FontWeight.w500,
                                     color: AppColors.primaryColorPurple,

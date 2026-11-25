@@ -18,7 +18,9 @@ class SymsWeekChartProvider extends StateNotifier<SymsWeekChartState> {
     try {
       final year = DateTime.now().year;
       final data = await service.symsWeek(symsId, month, year);
-      final symsWeekChartModel = SymsWeekChartModel.fromMap(data);
+      final peak =
+          await service.symsWeek(symsId, month, year, peak: true);
+      final symsWeekChartModel = SymsWeekChartModel.fromMap(data, peak: peak);
       state = state.copyWith(
           status: Loader.loaded, symsWeekChartModel: symsWeekChartModel);
     } catch (e) {
@@ -46,12 +48,15 @@ class SymsWeekChartState {
 }
 
 class SymsWeekChartModel {
+  /// The highest severity per bucket (0-10), drawn beside the average.
+  final Map<String, num> peak;
   final num? week1;
   final num? week2;
   final num? week3;
   final num? week4;
   final num? week5;
   SymsWeekChartModel({
+    this.peak = const {},
     this.week1,
     this.week2,
     this.week3,
@@ -67,6 +72,7 @@ class SymsWeekChartModel {
     num? week5,
   }) {
     return SymsWeekChartModel(
+      peak: peak,
       week1: week1 ?? this.week1,
       week2: week2 ?? this.week2,
       week3: week3 ?? this.week3,
@@ -75,8 +81,10 @@ class SymsWeekChartModel {
     );
   }
 
-  factory SymsWeekChartModel.fromMap(Map<String, dynamic> map) {
+  factory SymsWeekChartModel.fromMap(Map<String, dynamic> map,
+      {Map<String, num> peak = const {}}) {
     return SymsWeekChartModel(
+      peak: {for (final e in peak.entries) e.key: e.value * 10},
       week1: map['1'] != null ? (map['1'] * 10) as num : 0,
       week2: map['2'] != null ? (map['2'] * 10) as num : 0,
       week3: map['3'] != null ? (map['3'] * 10) as num : 0,

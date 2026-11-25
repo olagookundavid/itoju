@@ -164,4 +164,60 @@ void main() {
       expect(totals(await service.foodTags7Days('Sugar')), {'Sugar': 1});
     });
   });
+
+  group('LocalAnalyticsService symptom peak (highest severity)', () {
+    Future<void> log(String date, double m, double a, double n, {int symptom = 1}) =>
+        db.into(db.symptomMetrics).insert(SymptomMetricsCompanion.insert(
+              id: IdMinter.v7(),
+              localUpdatedAt: DateTime.now(),
+              symptomsId: symptom,
+              date: date,
+              morningSeverity: Value(m),
+              afternoonSeverity: Value(a),
+              nightSeverity: Value(n),
+            ));
+
+    test('a day\'s peak is its worst time of day, not the average of the three', () async {
+      final today = fmt.format(DateTime.now());
+      await log(today, 0.9, 0, 0);
+
+      final dow = '${DateTime.now().weekday % 7}';
+      expect((await service.syms7Days(1))[dow], 0.3, reason: 'average is unchanged');
+      expect((await service.syms7Days(1, peak: true))[dow], 0.9);
+    });
+
+    test('a week or month bucket shows the worst day in it', () async {
+      // Two days in the same week of the same month.
+      await log('2026-03-03', 0.2, 0.2, 0.2);
+      await log('2026-03-04', 0.1, 0.7, 0.4);
+
+      final week = await service.symsWeek(1, 3, 2026, peak: true);
+      expect(week.values.single, 0.7);
+      final month = await service.symsMonth(1, 2026, peak: true);
+      expect(month['3'], 0.7);
+      expect((await service.symsMonth(1, 2026))['3'], closeTo(0.3, 0.01),
+          reason: 'the average bar still averages the days');
+    });
+
+    test('other symptoms, other years and deleted entries are left out', () async {
+      await log('2026-03-03', 0.4, 0, 0);
+      await log('2026-03-04', 1.0, 1.0, 1.0, symptom: 2);
+      await log('2025-03-03', 1.0, 0, 0);
+      final id = IdMinter.v7();
+      await db.into(db.symptomMetrics).insert(SymptomMetricsCompanion.insert(
+            id: id,
+            localUpdatedAt: DateTime.now(),
+            symptomsId: 1,
+            date: '2026-03-05',
+            morningSeverity: const Value(0.95),
+            deletedAt: Value(DateTime.now()),
+          ));
+
+      expect((await service.symsMonth(1, 2026, peak: true))['3'], 0.4);
+    });
+
+    test('a month with nothing logged has no peak', () async {
+      expect(await service.symsMonth(1, 2026, peak: true), isEmpty);
+    });
+  });
 }
