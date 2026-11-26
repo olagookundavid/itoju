@@ -21,7 +21,8 @@ final dioProvider = Provider((ref) {
 /// Defaults to the Android-emulator localhost alias for local dev.
 const String prodUrl = String.fromEnvironment(
   'BASE_URL',
-  defaultValue: 'http://10.0.2.2:8080/v1/',
+  // defaultValue: 'http://10.0.2.2:8080/v1/',
+  defaultValue: 'https://assistant-marlene-davidoh-6e9342c7.koyeb.app/v1/',
 );
 
 final idioProvider = Provider.autoDispose((_) {
