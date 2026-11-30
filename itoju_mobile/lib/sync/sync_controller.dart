@@ -49,6 +49,16 @@ class SyncController {
     return outcome;
   }
 
+  /// A backup shortly after the person changed something, instead of waiting
+  /// for the next scheduled one (a phone lost in between would lose the day's
+  /// entries). Only for the default daily cadence, only when something is
+  /// actually waiting, and quietly does nothing when signed out or offline.
+  Future<void> backupIfPending() async {
+    if (cadence != SyncSchedule.daily) return;
+    if (!await _ref.read(syncEngineProvider).hasPending()) return;
+    await backupNow();
+  }
+
   /// Called from the app-open / resume / connectivity-regained triggers. Runs a
   /// sync only when the configured cadence says one is due.
   Future<void> maybePeriodicSync() async {

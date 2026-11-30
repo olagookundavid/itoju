@@ -1,3 +1,4 @@
+import 'package:itoju_mobile/features/widgets/confirm_delete.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -214,8 +215,11 @@ class _BowelListState extends ConsumerState<BowelList> {
                         10.ph,
                         InkWell(
                           onTap: () async {
+                            final picked = await showOnlyTimePicker(
+                                context: context, initialDate: time);
+                            if (picked == null) return; // cancelled: keep the time
                             isSaveVisible = true;
-                            time = await showOnlyTimePicker(context: context);
+                            time = picked;
                             timeValue =
                                 DateFormatter.formatTime(time.toString());
                             setState(() {});
@@ -364,6 +368,7 @@ class _BowelListState extends ConsumerState<BowelList> {
                     if (!widget.isNew)
                       IconButton(
                           onPressed: () async {
+                            if (!await confirmDelete(context, 'bowel movement')) return;
                             final response = await ref
                                 .read(bowelProvider.notifier)
                                 .deleteSymsMetric(widget.bowelModel.id!);

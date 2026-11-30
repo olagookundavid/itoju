@@ -1,3 +1,4 @@
+import 'package:itoju_mobile/features/analytics/year_for_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:itoju_mobile/data/analytics/local_analytics_service.dart';
 import 'package:itoju_mobile/features/analytics/notifiers/7_days_chart_notifier/bowel_7_day_chart_notifier.dart';
@@ -18,7 +19,7 @@ class BowelWeekChartProvider extends StateNotifier<BowelWeekChartState> {
   Future<void> getBowelWeekDaysChart(int month) async {
     state = state.copyWith(status: Loader.loading);
     try {
-      final year = DateTime.now().year;
+      final year = yearForMonth(month, DateTime.now());
       final data = await service.bowelWeek(month, year);
       final bowel7ChartModel = BowelWeekChartModel.fromMap(data);
       state = state.copyWith(

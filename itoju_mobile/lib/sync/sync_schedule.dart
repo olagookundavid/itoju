@@ -41,4 +41,19 @@ class SyncSchedule {
         return false;
     }
   }
+
+  /// Whether the last backup is old enough that the person should be told: well
+  /// past what their own [cadence] would allow (3 days for daily, 10 for weekly,
+  /// 40 for monthly). Never for "off" (they chose no backups) or when nothing
+  /// has been backed up yet (a fresh sign-in is about to do it).
+  static bool isBackupStale(DateTime now, DateTime? last, String cadence) {
+    if (last == null) return false;
+    final limit = switch (cadence) {
+      daily => const Duration(days: 3),
+      weekly => const Duration(days: 10),
+      monthly => const Duration(days: 40),
+      _ => null,
+    };
+    return limit != null && now.difference(last) > limit;
+  }
 }

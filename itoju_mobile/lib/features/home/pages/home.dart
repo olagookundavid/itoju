@@ -29,7 +29,7 @@ class HomePage extends ConsumerStatefulWidget {
   ConsumerState<ConsumerStatefulWidget> createState() => _HomePageState();
 }
 
-class _HomePageState extends ConsumerState<HomePage> {
+class _HomePageState extends ConsumerState<HomePage> with WidgetsBindingObserver {
   final List tagsList = [
     'Happy',
     'Calm',
@@ -47,11 +47,19 @@ class _HomePageState extends ConsumerState<HomePage> {
   bool isFirstBuild = true;
   late List<DateTime> weekDateRange;
   DateTime? selectedDate;
-  DateTime today = DateTime.now();
+  /// Always the real today: this tab stays alive in the nav bar, so a value taken
+  /// once at start would still say yesterday after midnight.
+  DateTime get today => DateTime.now();
+
+  /// The day this tab last loaded for "today", to spot a new day on resume.
+  String _loadedDay = DateFormat('yyyy-MM-dd').format(DateTime.now());
+
   Future<void> getUserLatestSmiley(DateTime date) async {
     await ref.read(latestSmileyProvider.notifier).getLatestSmiley(date);
     emote = ref.read(latestSmileyProvider).latestSmiley?.id ?? 0;
     final tags = (ref.read(latestSmileyProvider).latestSmiley?.tags) ?? [];
+    // Start from this day's tags, not the previous day's plus these.
+    userTags.clear();
     for (String tag in tags) {
       userTags.add(tag);
     }
@@ -60,19 +68,42 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   Future<void> _handleRefresh() async {
+    // Refresh the day being shown (a past day picked in the header stays put).
+    final day = selectedDate ?? DateTime.now();
     SchedulerBinding.instance.addPostFrameCallback((timeStamp) async {
       ref.read(getUserMetricsProvider.notifier).getGetUserMetrics();
       ref
           .read(metricsStatusProvider.notifier)
-          .getMetricsStatus(DateFormat('yyyy-MM-dd').format(DateTime.now()));
-      await getUserLatestSmiley(DateTime.now());
+          .getMetricsStatus(DateFormat('yyyy-MM-dd').format(day));
+      await getUserLatestSmiley(day);
     });
   }
 
   @override
   void initState() {
     _handleRefresh();
+    WidgetsBinding.instance.addObserver(this);
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // Left open past midnight: when the app comes back, "Today" becomes the new day.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    final now = DateFormat('yyyy-MM-dd').format(DateTime.now());
+    if (now == _loadedDay) return;
+    _loadedDay = now;
+    if (selectedDate == null) {
+      emote = 0;
+      _handleRefresh();
+    }
+    if (mounted) setState(() {});
   }
 
   @override

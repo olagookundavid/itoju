@@ -7,6 +7,7 @@ import 'package:itoju_mobile/core/colors/colors.dart';
 import 'package:itoju_mobile/features/analytics/charts/syms_chart_bottom_sheet.dart';
 import 'package:itoju_mobile/features/analytics/notifiers/7_days_chart_notifier/syms_7_day_chart_notifier.dart';
 import 'package:itoju_mobile/features/metrics/notifiers/symptoms_notifier.dart';
+import 'package:itoju_mobile/features/analytics/widgets/peak_rods.dart';
 import 'package:itoju_mobile/features/widgets/app_loader.dart';
 import 'package:itoju_mobile/features/widgets/constants.dart';
 import 'package:itoju_mobile/features/widgets/custom_text.dart';
@@ -85,6 +86,7 @@ class _Symptoms7DaysChartState extends ConsumerState<Symptoms7DaysChart> {
           ),
         ),
         15.ph,
+        const SeverityLegend(),
         state.status == Loader.loading
             ? const AppLoader()
             : state.status == Loader.error
@@ -115,7 +117,7 @@ class _Symptoms7DaysChartState extends ConsumerState<Symptoms7DaysChart> {
                             titlesData: FlTitlesData(
                               leftTitles: AxisTitles(
                                   axisNameWidget: CustomText(
-                                    'Average Pain Level',
+                                    'Severity (0-10)',
                                     fontSize: 10.sp,
                                     fontWeight: FontWeight.w500,
                                     color: AppColors.primaryColorPurple,
@@ -199,5 +201,7 @@ List<BarChartGroupData> chartSymsData(Syms7ChartModel model) {
       ],
     ));
   }
-  return groups;
+  // The highest severity beside the average, per day.
+  return withPeakRods(groups, model.peak,
+      (g) => '${now.subtract(Duration(days: 7 - g.x)).weekday % 7}');
 }

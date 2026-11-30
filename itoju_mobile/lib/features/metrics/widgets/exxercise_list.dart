@@ -1,3 +1,4 @@
+import 'package:itoju_mobile/features/widgets/confirm_delete.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -330,6 +331,7 @@ class _ExerciseListState extends ConsumerState<ExerciseList> {
                     const Spacer(flex: 2),
                     IconButton(
                         onPressed: () async {
+                          if (!await confirmDelete(context, 'exercise')) return;
                           final response = await ref
                               .read(exerciseProvider.notifier)
                               .deleteExercise(widget.exerciseMetric.id!);

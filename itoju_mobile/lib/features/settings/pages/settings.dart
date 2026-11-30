@@ -20,7 +20,12 @@ import 'package:itoju_mobile/features/metrics/pages/medication_reminders.dart';
 import 'package:itoju_mobile/features/settings/pages/daily_checkins.dart';
 import 'package:itoju_mobile/features/settings/pages/set_body_data.dart';
 import 'package:itoju_mobile/features/settings/pages/set_menses.dart';
+import 'package:itoju_mobile/features/auth/pages/signUp_Page.dart.dart' show Terms;
+import 'package:itoju_mobile/features/widgets/dialog.dart';
 import 'package:itoju_mobile/features/settings/pages/water_reminders.dart';
+import 'package:itoju_mobile/features/settings/widgets/about_section.dart';
+import 'package:itoju_mobile/features/widgets/backup_first.dart';
+import 'package:itoju_mobile/features/widgets/backup_notice.dart';
 import 'package:itoju_mobile/features/settings/widgets/settings_tile.dart';
 import 'package:itoju_mobile/features/widgets/back_button.dart';
 import 'package:itoju_mobile/features/widgets/custom_text.dart';
@@ -301,7 +306,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               //         },
               //       ));
               //     }),
-              if (_loggedIn)
+              // A Google account has no password the person knows, so there is
+              // nothing to change (and a wrong "current password" would fail).
+              if (_loggedIn && HiveStorage.get(HiveKeys.signedInWithGoogle) != true)
                 SettingsTile(
                     image: 'padlock',
                     text: 'Change Password',
@@ -368,7 +375,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 ],
               ),
               SizedBox(height: 20.h),
+              const BackupNotice(),
               _cloudSyncSection(),
+              SizedBox(height: 28.h),
+              AboutSection(onTerms: () => customDialog(context, const Terms())),
               SizedBox(height: 28.h),
               _dangerZoneSection(),
               // Trailing breathing room so the last tile's subtitle isn't
@@ -532,6 +542,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             'backing up.',
       SyncOutcome.offlineOrServerError =>
         "Couldn't reach the server — check your connection and try again",
+      SyncOutcome.sessionExpired =>
+        'You were signed out. Sign in again to back up your data.',
+      SyncOutcome.serverError =>
+        "The server had a problem. Your data is safe on this phone; "
+            'try again later.',
       SyncOutcome.busy => 'A backup is already in progress',
     };
     ScaffoldMessenger.of(context).showSnackBar(
@@ -624,6 +639,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   Future<void> _eraseData() async {
     final unlocked = await LocalAuthApi.unlockApp();
     if (!unlocked || !mounted) return;
+    // Anything logged since the last backup is lost for good: offer to save it.
+    if (!await offerBackupFirst(context, ref) || !mounted) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -699,8 +716,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Permanently deletes your account and ALL backed-up data '
-                    'for every device. This cannot be undone.',
+                    'Permanently deletes your account, ALL backed-up data for '
+                    'every device, and the health data on this phone. This '
+                    'cannot be undone.',
                   ),
                   SizedBox(height: 16.h),
                   const Text('Type DELETE to confirm.'),

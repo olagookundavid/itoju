@@ -175,6 +175,7 @@ class _SignUpPageState extends State<SignUpPage> {
                         filled: true,
                         title: "Email Address",
                         hintText: "Enter Email",
+                        inputType: TextInputType.emailAddress,
                         controller: emailController,
                         valdator: (value) {
                           if (value!.isEmpty) {
@@ -450,6 +451,7 @@ class _SignUpPageState extends State<SignUpPage> {
                                     color: Colors.white),
                                 child: Image.asset(
                                   "asset/png/Google.png",
+                                  semanticLabel: 'Continue with Google',
                                   height: 30.h,
                                   width: 20.w,
                                 ),
@@ -467,6 +469,7 @@ class _SignUpPageState extends State<SignUpPage> {
                                     color: Colors.white),
                                 child: Image.asset(
                                   "asset/png/Facebook.png",
+                                  semanticLabel: 'Continue with Facebook',
                                   height: 30.h,
                                   width: 20.w,
                                 ),
@@ -485,6 +488,7 @@ class _SignUpPageState extends State<SignUpPage> {
                                 child: const Center(
                                   child: Icon(
                                     Icons.apple,
+                                    semanticLabel: 'Continue with Apple',
                                     color: Colors.white,
                                     size: 20,
                                   ),

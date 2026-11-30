@@ -17,7 +17,8 @@ class SymsMonthChartProvider extends StateNotifier<SymsMonthChartState> {
     state = state.copyWith(status: Loader.loading);
     try {
       final data = await service.symsMonth(symsId, int.parse(year));
-      final symsMonthChartModel = SymsMonthChartModel.fromMap(data);
+      final peak = await service.symsMonth(symsId, int.parse(year), peak: true);
+      final symsMonthChartModel = SymsMonthChartModel.fromMap(data, peak: peak);
       state = state.copyWith(
           status: Loader.loaded, symsMonthChartModel: symsMonthChartModel);
     } catch (e) {
@@ -47,6 +48,8 @@ class SymsMonthChartState {
 }
 
 class SymsMonthChartModel {
+  /// The highest severity per bucket (0-10), drawn beside the average.
+  final Map<String, num> peak;
   final num? jan;
   final num? feb;
   final num? mar;
@@ -61,6 +64,7 @@ class SymsMonthChartModel {
   final num? dec;
 
   SymsMonthChartModel({
+    this.peak = const {},
     this.jan,
     this.feb,
     this.mar,
@@ -90,6 +94,7 @@ class SymsMonthChartModel {
     num? dec,
   }) {
     return SymsMonthChartModel(
+      peak: peak,
       jan: jan ?? this.jan,
       feb: feb ?? this.feb,
       mar: mar ?? this.mar,
@@ -105,8 +110,10 @@ class SymsMonthChartModel {
     );
   }
 
-  factory SymsMonthChartModel.fromMap(Map<String, dynamic> map) {
+  factory SymsMonthChartModel.fromMap(Map<String, dynamic> map,
+      {Map<String, num> peak = const {}}) {
     return SymsMonthChartModel(
+      peak: {for (final e in peak.entries) e.key: e.value * 10},
       jan: map['1'] != null ? (map['1'] * 10) as num : 0,
       feb: map['2'] != null ? (map['2'] * 10) as num : 0,
       mar: map['3'] != null ? (map['3'] * 10) as num : 0,

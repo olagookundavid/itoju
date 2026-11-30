@@ -9,6 +9,7 @@ import 'package:itoju_mobile/features/analytics/charts/7days_chart/syms_7_days_c
 import 'package:itoju_mobile/features/analytics/charts/syms_chart_bottom_sheet.dart';
 import 'package:itoju_mobile/features/analytics/notifiers/month_chart_notifier/syms_month_chart_notifier.dart';
 import 'package:itoju_mobile/features/metrics/notifiers/symptoms_notifier.dart';
+import 'package:itoju_mobile/features/analytics/widgets/peak_rods.dart';
 import 'package:itoju_mobile/features/widgets/app_loader.dart';
 import 'package:itoju_mobile/features/widgets/constants.dart';
 import 'package:itoju_mobile/features/widgets/custom_text.dart';
@@ -99,6 +100,7 @@ class _SymptomsMonthChartState extends ConsumerState<SymptomsMonthChart> {
           ),
         ),
         15.ph,
+        const SeverityLegend(),
         state.status == Loader.loading
             ? const AppLoader()
             : state.status == Loader.error
@@ -130,7 +132,7 @@ class _SymptomsMonthChartState extends ConsumerState<SymptomsMonthChart> {
                                 show: false,
                               ),
                               gridData: const FlGridData(show: false),
-                              barGroups: [
+                              barGroups: withPeakRods([
                                 BarChartGroupData(
                                   x: 0,
                                   barRods: [
@@ -206,11 +208,12 @@ class _SymptomsMonthChartState extends ConsumerState<SymptomsMonthChart> {
                                           .toDouble(),
                                       color: const Color(0xffE34131))
                                 ]),
-                              ],
+                              ], state.symsMonthChartModel!.peak,
+                                  (g) => '${g.x + 1}'),
                               titlesData: FlTitlesData(
                                 leftTitles: AxisTitles(
                                     axisNameWidget: CustomText(
-                                      'Average Pain Level',
+                                      'Severity (0-10)',
                                       fontSize: 10.sp,
                                       fontWeight: FontWeight.w500,
                                       color: AppColors.primaryColorPurple,

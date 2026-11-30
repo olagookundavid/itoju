@@ -8,13 +8,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:itoju_mobile/core/auth/session.dart';
+import 'package:itoju_mobile/core/helpers/screen_privacy.dart';
 import 'package:itoju_mobile/features/auth/pages/app_lock.dart';
 import 'package:itoju_mobile/features/auth/pages/auth_gate.dart';
 import 'package:itoju_mobile/core/Storage/storage_class.dart';
 import 'package:itoju_mobile/data/repositories/settings_repository.dart';
+import 'package:itoju_mobile/core/helpers/logger.dart';
+import 'package:itoju_mobile/services/crash_reporting.dart';
 import 'package:itoju_mobile/services/reminder_coordinator.dart';
 import 'package:itoju_mobile/services/streak_celebrator.dart';
 import 'package:itoju_mobile/firebase_options.dart';
+import 'package:itoju_mobile/sync/backup_soon.dart';
 import 'package:itoju_mobile/sync/online_tasks.dart';
 import 'package:itoju_mobile/sync/purchase_service.dart';
 import 'package:itoju_mobile/sync/sync_scheduler.dart';
@@ -22,11 +26,22 @@ import 'package:toastification/toastification.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  // Firebase is only needed for Google sign-in and crash reports: if it cannot
+  // start, the app still works (it is local-first), so don't die on the splash.
+  var firebaseReady = false;
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    firebaseReady = true;
+  } catch (e) {
+    debugLog('Firebase did not start: $e');
+  }
+  if (firebaseReady) await startCrashReporting();
   await Hive.initFlutter();
   await Hive.openBox(HiveKeys.appBox);
+  // App Lock is on by default; keep health entries out of the recent-apps preview.
+  await ScreenPrivacy.hideInRecents(Session.isAppLockEnabled());
   await FastCachedImageConfig.init(clearCacheAfter: const Duration(days: 3));
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
@@ -64,6 +79,8 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     // connectivity-regained sync trigger.
     ref.read(purchaseServiceProvider).configure();
     ref.read(syncSchedulerProvider).start();
+    // A few minutes after the person logs something, back it up.
+    ref.read(backupSoonProvider).start();
     // 1.1 -> 1.2: convert whole-number inches / pounds into the new cm / kg
     // columns once (needs the unit from Hive, which the DB upgrade can't see).
     ref

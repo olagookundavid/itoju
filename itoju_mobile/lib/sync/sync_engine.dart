@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:dio/dio.dart' show DioException;
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -123,8 +124,15 @@ enum SyncOutcome {
   /// refused until the switch is resolved (keep-or-erase at sign-in).
   accountSwitchPending,
 
-  /// Couldn't reach the server (offline, timeout, or a server error).
+  /// Couldn't reach the server (offline or a timeout).
   offlineOrServerError,
+
+  /// The server refused the session token: it has expired or been revoked, so
+  /// the person has to sign in again before anything is backed up.
+  sessionExpired,
+
+  /// The server answered with an error (a 5xx): its problem, not the phone's.
+  serverError,
 
   /// A sync was already in progress; this trigger was a no-op.
   busy,
@@ -173,10 +181,28 @@ class SyncEngine {
       } finally {
         _running = false;
       }
+    } on DioException catch (e) {
+      debugLog('sync failed: $e');
+      final code = e.response?.statusCode;
+      if (code == 401) return SyncOutcome.sessionExpired;
+      if (code != null && code >= 500) return SyncOutcome.serverError;
+      return SyncOutcome.offlineOrServerError;
     } catch (e) {
       debugLog('sync failed: $e');
       return SyncOutcome.offlineOrServerError;
     }
+  }
+
+  /// Whether any row is waiting to be backed up.
+  Future<bool> hasPending() async {
+    for (final spec in kSyncTables) {
+      final rows = await _db.customSelect(
+        'SELECT 1 FROM ${spec.client} WHERE sync_state = ?1 LIMIT 1',
+        variables: [Variable<String>('pending')],
+      ).get();
+      if (rows.isNotEmpty) return true;
+    }
+    return false;
   }
 
   // --- push ---

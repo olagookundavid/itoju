@@ -1,3 +1,4 @@
+import 'package:itoju_mobile/features/widgets/confirm_delete.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -222,8 +223,11 @@ class _MedicationListState extends ConsumerState<MedicationList> {
                         10.ph,
                         InkWell(
                           onTap: () async {
+                            final picked = await showOnlyTimePicker(
+                                context: context, initialDate: time);
+                            if (picked == null) return; // cancelled: keep the time
                             isSaveVisible = true;
-                            time = await showOnlyTimePicker(context: context);
+                            time = picked;
                             timeValue =
                                 DateFormatter.formatTime(time.toString());
                             setState(() {});
@@ -281,6 +285,7 @@ class _MedicationListState extends ConsumerState<MedicationList> {
                     const Spacer(flex: 2),
                     IconButton(
                         onPressed: () async {
+                          if (!await confirmDelete(context, 'medication entry')) return;
                           final response = await ref
                               .read(medicationProvider.notifier)
                               .deleteSymsMetric(widget.medicationModel.id!);

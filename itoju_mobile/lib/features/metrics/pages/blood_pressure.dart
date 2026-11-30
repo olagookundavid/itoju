@@ -1,3 +1,4 @@
+import 'package:itoju_mobile/features/widgets/confirm_delete.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -122,6 +123,7 @@ class _BloodPressurePageState extends ConsumerState<BloodPressurePage> {
   }
 
   Future<void> _delete(BpModel m) async {
+    if (!await confirmDelete(context, 'reading')) return;
     final response = await ref.read(bpProvider.notifier).delete(m.id!);
     if (!mounted) return;
     if (response.successMessage.isNotEmpty) {

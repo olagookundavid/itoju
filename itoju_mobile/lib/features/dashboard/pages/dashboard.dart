@@ -15,6 +15,7 @@ import 'package:itoju_mobile/features/dashboard/widgets/achievement_widget.dart'
 import 'package:itoju_mobile/features/dashboard/widgets/reoccuring_sysm.dart';
 import 'package:itoju_mobile/features/dashboard/widgets/smiley_line.dart';
 import 'package:itoju_mobile/features/dashboard/widgets/discovery_cards.dart';
+import 'package:itoju_mobile/features/widgets/backup_notice.dart';
 import 'package:itoju_mobile/features/dashboard/widgets/today_section.dart';
 import 'package:itoju_mobile/features/landing/landing_page.dart';
 import 'package:itoju_mobile/features/profile/notifiers/resources_notifiers.dart';
@@ -73,6 +74,8 @@ class _DashBoardScreenState extends ConsumerState<DashBoardScreen>
     final key = todayKey();
     if (ref.read(todayKeyProvider) != key) {
       ref.read(todayKeyProvider.notifier).state = key;
+      // A new day: "Today Points" must start again from the new day's points.
+      ref.read(pointProvider.notifier).getPoint();
     }
   }
 
@@ -217,6 +220,7 @@ class _DashBoardScreenState extends ConsumerState<DashBoardScreen>
                         ],
                       ),
                       20.ph,
+                      const BackupNotice(),
                       const TodaySection(),
                       const WhatsNewCard(),
                       const CheckinCard(),

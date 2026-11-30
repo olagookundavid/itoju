@@ -160,10 +160,13 @@ void main() {
     await t.tap(find.text('🙁'));
     await t.pumpAndSettle();
 
-    final rows = await db.select(db.smileyEntries).get();
-    expect(rows, hasLength(2));
-    final latest = rows.firstWhere((r) => r.smileyId == 4);
-    expect(latest.tags, ['Calm', 'Happy']);
+    // One mood per day: today's entry is changed in place, tags and all.
+    final rows = await (db.select(db.smileyEntries)
+          ..where((r) => r.deletedAt.isNull()))
+        .get();
+    expect(rows, hasLength(1));
+    expect(rows.single.smileyId, 4);
+    expect(rows.single.tags, ['Calm', 'Happy']);
   });
 
   page('tapping a box opens that metric\'s entry page', (t) async {

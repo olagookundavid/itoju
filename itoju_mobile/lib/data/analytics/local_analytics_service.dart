@@ -78,17 +78,35 @@ class LocalAnalyticsService {
   // ========================================================================
   // SYMPTOMS: AVG over the bucket of (morning+afternoon+night)/3, filtered by
   // symptoms_id. Sparse map (no backfill), matching the server. fromMap x10.
+  //
+  // With [peak] it is the HIGHEST severity instead: the worst of the three times
+  // of day, and the worst day within a week or month bucket. That is what a
+  // person would tell a doctor ("at worst it was 9 out of 10"), and unlike the
+  // average it isn't pulled down by times of day that were never rated.
   // ========================================================================
 
   Future<Map<String, num>> _symsAggregate(
     int symsId,
     Expression<bool> Function($SymptomMetricsTable t) filter,
-    int Function(String isoDate) bucketOf,
-  ) async {
+    int Function(String isoDate) bucketOf, {
+    bool peak = false,
+  }) async {
     final rows = await (_db.select(_db.symptomMetrics)
           ..where((t) =>
               t.deletedAt.isNull() & t.symptomsId.equals(symsId) & filter(t)))
         .get();
+
+    if (peak) {
+      final highest = <int, double>{};
+      for (final r in rows) {
+        final bucket = bucketOf(r.date);
+        final worst = [r.morningSeverity, r.afternoonSeverity, r.nightSeverity]
+            .reduce((a, b) => a > b ? a : b);
+        final soFar = highest[bucket];
+        if (soFar == null || worst > soFar) highest[bucket] = worst;
+      }
+      return {for (final e in highest.entries) '${e.key}': _round2(e.value)};
+    }
 
     final sums = <int, double>{};
     final counts = <int, int>{};
@@ -107,32 +125,36 @@ class LocalAnalyticsService {
     return out;
   }
 
-  Future<Map<String, num>> syms7Days(int symsId) {
+  Future<Map<String, num>> syms7Days(int symsId, {bool peak = false}) {
     final cutoff = _sevenDayCutoff();
     return _symsAggregate(
       symsId,
       (t) => t.date.isBiggerOrEqualValue(cutoff),
       _dowBucket,
+      peak: peak,
     );
   }
 
-  Future<Map<String, num>> symsWeek(int symsId, int month, int year) {
+  Future<Map<String, num>> symsWeek(int symsId, int month, int year,
+      {bool peak = false}) {
     final start = _monthStart(year, month);
     final end = _monthEndExclusive(year, month);
     return _symsAggregate(
       symsId,
       (t) => t.date.isBiggerOrEqualValue(start) & t.date.isSmallerThanValue(end),
       _weekOfMonthBucket,
+      peak: peak,
     );
   }
 
-  Future<Map<String, num>> symsMonth(int symsId, int year) {
+  Future<Map<String, num>> symsMonth(int symsId, int year, {bool peak = false}) {
     final start = _yearStart(year);
     final end = _yearEndExclusive(year);
     return _symsAggregate(
       symsId,
       (t) => t.date.isBiggerOrEqualValue(start) & t.date.isSmallerThanValue(end),
       _monthBucket,
+      peak: peak,
     );
   }
 
@@ -197,7 +219,8 @@ class LocalAnalyticsService {
   }
 
   // ========================================================================
-  // EXERCISE: SUM(no_of_times) per bucket, zero-backfilled.
+  // EXERCISE: SUM(no_of_times) per bucket, zero-backfilled; an entry with no
+  // count counts as one session.
   // ========================================================================
 
   Future<Map<String, num>> _exerciseAggregate(
@@ -212,7 +235,9 @@ class LocalAnalyticsService {
     final sums = <int, int>{};
     for (final r in rows) {
       final b = bucketOf(r.date);
-      sums[b] = (sums[b] ?? 0) + r.noOfTimes;
+      // A logged exercise counts at least once even if no count was typed (most
+      // people just add the exercise and its times), so it shows on the chart.
+      sums[b] = (sums[b] ?? 0) + (r.noOfTimes > 0 ? r.noOfTimes : 1);
     }
 
     final out = <String, num>{};
@@ -266,7 +291,10 @@ class LocalAnalyticsService {
           ..where((t) => t.deletedAt.isNull() & filter(t)))
         .get();
 
-    final filterTag = (tag != null && tag.isNotEmpty) ? tag : null;
+    // "General" is the chart's default choice and means every tag, not a tag of
+    // its own (no meal can be tagged "General", so filtering on it hid everything).
+    final filterTag =
+        (tag != null && tag.isNotEmpty && tag != 'General') ? tag : null;
 
     // bucket -> (tag -> count)
     final byBucket = <int, Map<String, int>>{};

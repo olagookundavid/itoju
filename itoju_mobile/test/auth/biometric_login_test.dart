@@ -13,6 +13,7 @@ import 'package:itoju_mobile/data/db/app_database.dart';
 import 'package:itoju_mobile/data/providers.dart';
 import 'package:itoju_mobile/features/auth/notifiers/change_password_notifier.dart';
 import 'package:itoju_mobile/features/auth/notifiers/login_notifier.dart';
+import 'package:itoju_mobile/features/auth/notifiers/signup_notifier.dart';
 
 /// Biometric sign-in is OPT-IN. The password is only kept (in the platform
 /// keystore) while the user has switched the feature on; it survives logout and
@@ -240,6 +241,83 @@ void main() {
       await changer(okDio())
           .changePassword('old-pass-123', 'brand-new-2', 'brand-new-2');
       expect(await SecureStore.read(SecureKeys.password), isNull);
+    });
+  });
+
+  group('email handling', () {
+    test('a trailing space on the email (a keyboard suggestion) is not sent', () async {
+      await notifier(fakeServerDio()).login('a@b.com ', 'secret-pass-1');
+      expect(lastLoginBody['email'], 'a@b.com');
+    });
+
+    test('and the remembered email is the clean one', () async {
+      await notifier(fakeServerDio()).login('  a@b.com\t', 'secret-pass-1');
+      expect(HiveStorage.get(HiveKeys.userName), 'a@b.com');
+    });
+
+    test('a password is sent exactly as typed, spaces included', () async {
+      await notifier(fakeServerDio()).login('a@b.com', ' pass word ');
+      expect(lastLoginBody['password'], ' pass word ');
+    });
+
+    test('signing up trims the email too', () async {
+      Map? body;
+      final dio = Dio()
+        ..interceptors.add(InterceptorsWrapper(onRequest: (o, h) {
+          body = o.data as Map;
+          h.resolve(Response(
+              requestOptions: o, statusCode: 201, data: {'message': 'created'}));
+        }));
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final register = container.read(Provider((ref) => RegisterNotifier(ref, dio)));
+      await register.register('Ada', 'Obi', ' ada@b.com ', DateTime(1990, 1, 1), 'pw-12345');
+      expect(body?['email'], 'ada@b.com');
+    });
+  });
+
+  group('signing in as a different account, then cancelling', () {
+    Dio dioFor(String userId) {
+      final dio = Dio();
+      dio.interceptors.add(InterceptorsWrapper(onRequest: (o, h) {
+        h.resolve(Response(requestOptions: o, statusCode: 200, data: {
+          'message': 'Successfully logged in User',
+          'user_id': userId,
+          'data': {'token': 'SESSION-TOKEN'},
+        }));
+      }));
+      return dio;
+    }
+
+    test('leaves the phone owner\'s remembered email and password alone', () async {
+      await Session.setBiometricLoginEnabled(true);
+      await HiveStorage.put(HiveKeys.userName, 'owner@b.com');
+      await SecureStore.write(SecureKeys.password, 'owner-password');
+      await SecureStore.write(SecureKeys.boundServerUserId, 'owner-id');
+
+      final res = await notifier(dioFor('someone-else'))
+          .login('visitor@b.com', 'visitor-password');
+
+      expect(res.data?['accountSwitch'], isTrue, reason: 'the switch prompt is needed');
+      expect(HiveStorage.get(HiveKeys.userName), 'owner@b.com');
+      expect(await SecureStore.read(SecureKeys.password), 'owner-password');
+    });
+
+    test('the same account signing in again is remembered as usual', () async {
+      await Session.setBiometricLoginEnabled(true);
+      await SecureStore.write(SecureKeys.boundServerUserId, 'owner-id');
+
+      final res = await notifier(dioFor('owner-id')).login('owner@b.com', 'pw-1');
+
+      expect(res.data?['accountSwitch'], isFalse);
+      expect(HiveStorage.get(HiveKeys.userName), 'owner@b.com');
+      expect(await SecureStore.read(SecureKeys.password), 'pw-1');
+    });
+
+    test('a first sign-in on a fresh phone is remembered', () async {
+      final res = await notifier(dioFor('first-id')).login('new@b.com', 'pw-1');
+      expect(res.data?['accountSwitch'], isFalse);
+      expect(HiveStorage.get(HiveKeys.userName), 'new@b.com');
     });
   });
 }

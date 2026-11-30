@@ -216,7 +216,9 @@ class _MedicationMovementState extends ConsumerState<MedicationMovement> {
                                           .watch(medicationProvider)
                                           .medicationModels![index];
 
+                                      // Keyed by record (see Sleep).
                                       return MedicationList(
+                                          key: ValueKey(medicationMetric.id),
                                           medicationModel: medicationMetric,
                                           date: DateFormat('yyyy-MM-dd')
                                               .format(selectedDate!));

@@ -17,7 +17,8 @@ class Syms7ChartProvider extends StateNotifier<Syms7ChartState> {
     state = state.copyWith(status: Loader.loading);
     try {
       final data = await service.syms7Days(symsId);
-      final syms7ChartModel = Syms7ChartModel.fromMap(data);
+      final peak = await service.syms7Days(symsId, peak: true);
+      final syms7ChartModel = Syms7ChartModel.fromMap(data, peak: peak);
       state = state.copyWith(
           status: Loader.loaded, syms7ChartModel: syms7ChartModel);
     } catch (e) {
@@ -45,6 +46,8 @@ class Syms7ChartState {
 }
 
 class Syms7ChartModel {
+  /// The highest severity per bucket (0-10), drawn beside the average.
+  final Map<String, num> peak;
   final num? sun;
   final num? mon;
   final num? tue;
@@ -53,6 +56,7 @@ class Syms7ChartModel {
   final num? fri;
   final num? sat;
   Syms7ChartModel({
+    this.peak = const {},
     this.sun,
     this.mon,
     this.tue,
@@ -72,6 +76,7 @@ class Syms7ChartModel {
     num? sat,
   }) {
     return Syms7ChartModel(
+      peak: peak,
       sun: sun ?? this.sun,
       mon: mon ?? this.mon,
       tue: tue ?? this.tue,
@@ -82,8 +87,10 @@ class Syms7ChartModel {
     );
   }
 
-  factory Syms7ChartModel.fromMap(Map<String, dynamic> map) {
+  factory Syms7ChartModel.fromMap(Map<String, dynamic> map,
+      {Map<String, num> peak = const {}}) {
     return Syms7ChartModel(
+      peak: {for (final e in peak.entries) e.key: e.value * 10},
       sun: map['0'] != null ? (map['0'] * 10) as num : 0,
       mon: map['1'] != null ? (map['1'] * 10) as num : 0,
       tue: map['2'] != null ? (map['2'] * 10) as num : 0,

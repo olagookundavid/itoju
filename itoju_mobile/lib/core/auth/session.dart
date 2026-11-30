@@ -1,3 +1,4 @@
+import 'package:itoju_mobile/core/helpers/screen_privacy.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:itoju_mobile/core/Storage/secure_store.dart';
@@ -27,6 +28,8 @@ class Session {
 
   static Future<void> setAppLockEnabled(bool enabled) async {
     await HiveStorage.put(HiveKeys.appLock, enabled);
+    // The recent-apps preview follows App Lock: hidden while it is on.
+    await ScreenPrivacy.hideInRecents(enabled);
   }
 
   /// Whether the user has opted in to signing in with biometrics. OFF by
@@ -57,6 +60,8 @@ class Session {
     await SecureStore.clearAuth(keepPassword: keep);
     if (!keep) await HiveStorage.delete(HiveKeys.userName);
     await HiveStorage.delete(HiveKeys.profileCache);
+    await HiveStorage.delete(HiveKeys.signedInWithGoogle);
+    await HiveStorage.delete(HiveKeys.sessionExpired);
   }
 
   /// Startup hygiene: a password may only be stored while biometric sign-in is

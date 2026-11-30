@@ -1,3 +1,4 @@
+import 'package:itoju_mobile/features/widgets/confirm_delete.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -428,6 +429,7 @@ class _SleepListState extends ConsumerState<SleepList> {
                     if (!widget.isNew)
                       IconButton(
                           onPressed: () async {
+                            if (!await confirmDelete(context, 'sleep entry')) return;
                             final response = await ref
                                 .read(sleepProvider.notifier)
                                 .deleteSleepMetric(widget.sleepModel.id!);
