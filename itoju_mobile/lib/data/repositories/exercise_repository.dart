@@ -52,6 +52,10 @@ class ExerciseRepository {
     await (_db.update(_db.exerciseMetrics)..where((t) => t.id.equals(m.id!)))
         .write(
       ExerciseMetricsCompanion(
+        // Only when given: a rename, not a way to blank the name by accident.
+        name: (m.name == null || m.name!.trim().isEmpty)
+            ? const Value.absent()
+            : Value(clipText(m.name!.trim(), kMaxShortText)),
         started: Value(clipText(m.started, kMaxShortText)),
         ended: Value(clipText(m.ended, kMaxShortText)),
         tags: Value(List<String>.from(m.tags ?? const [])),

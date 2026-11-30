@@ -1,3 +1,4 @@
+import 'package:itoju_mobile/features/widgets/date_pick_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -96,6 +97,10 @@ class _MedicationMovementState extends ConsumerState<MedicationMovement> {
   List<String> dropdownItems = ['mg', 'mcl', 'tsp'];
   String metric = 'mg';
   bool isCreateVisible = true;
+
+  /// When the dose was taken. Starts as now; the person can change it, which
+  /// matters when logging a day in the past.
+  DateTime takenAt = DateTime.now();
   DateTime? selectedDate;
   bool isExtraNight = false;
 
@@ -313,6 +318,26 @@ class _MedicationMovementState extends ConsumerState<MedicationMovement> {
                                       inputType: const TextInputType
                                           .numberWithOptions(decimal: true),
                                     ),
+                                    15.ph,
+                                    CustomText(
+                                      'Time taken',
+                                      fontSize: 12.sp,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.primaryColorPurple,
+                                    ),
+                                    7.ph,
+                                    InkWell(
+                                      key: const Key('medTimeTaken'),
+                                      onTap: () async {
+                                        final picked = await showOnlyTimePicker(
+                                            context: context, initialDate: takenAt);
+                                        if (picked == null) return; // cancelled
+                                        setState(() => takenAt = picked);
+                                      },
+                                      child: WhiteContainer(
+                                          text: DateFormatter.formatTime(
+                                              takenAt.toString())),
+                                    ),
                                     10.ph,
                                     Row(
                                       mainAxisAlignment:
@@ -352,9 +377,8 @@ class _MedicationMovementState extends ConsumerState<MedicationMovement> {
                                                     MedicationModel(
                                                         id: null,
                                                         time: DateFormatter
-                                                            .formatTime(DateTime
-                                                                    .now()
-                                                                .toString()),
+                                                            .formatTime(
+                                                                takenAt.toString()),
                                                         metric: metric,
                                                         name: textCtrl.text,
                                                         dosage: dose,
@@ -368,6 +392,7 @@ class _MedicationMovementState extends ConsumerState<MedicationMovement> {
                                               textCtrl.clear();
                                               doseCtrl.clear();
                                               quantiyCtrl.clear();
+                                              takenAt = DateTime.now();
                                               _loadSuggestions();
 
                                               SchedulerBinding.instance

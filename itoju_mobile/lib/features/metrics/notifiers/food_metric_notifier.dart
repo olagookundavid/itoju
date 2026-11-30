@@ -18,8 +18,11 @@ class FoodMetricNotifier extends StateNotifier<FoodMetricState> {
   Ref ref;
   FoodRepository repo;
 
-  Future<void> getFoodMetric(String date) async {
-    state = state.copyWith(status: Loader.loading);
+  /// Loads the day's food. A [silent] reload (after saving one meal) keeps the
+  /// page as it is: showing the spinner replaced every meal card, which threw
+  /// away whatever was typed but not yet saved in the others.
+  Future<void> getFoodMetric(String date, {bool silent = false}) async {
+    if (!silent) state = state.copyWith(status: Loader.loading);
     try {
       final existing = await repo.getForDate(date);
       final foodModel = existing ??
