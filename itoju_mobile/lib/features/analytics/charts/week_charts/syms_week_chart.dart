@@ -1,3 +1,4 @@
+import 'package:itoju_mobile/features/analytics/year_for_month.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -11,6 +12,7 @@ import 'package:itoju_mobile/features/analytics/notifiers/week_charts_notifier/s
 import 'package:itoju_mobile/features/analytics/widgets/helper_funcs.dart';
 import 'package:itoju_mobile/features/metrics/notifiers/symptoms_notifier.dart';
 import 'package:itoju_mobile/features/analytics/widgets/peak_rods.dart';
+import 'package:itoju_mobile/features/analytics/widgets/bar_chart_or_empty.dart';
 import 'package:itoju_mobile/features/widgets/app_loader.dart';
 import 'package:itoju_mobile/features/widgets/constants.dart';
 import 'package:itoju_mobile/features/widgets/custom_text.dart';
@@ -133,7 +135,7 @@ class _SymptomsWeekChartState extends ConsumerState<SymptomsWeekChart> {
                     decoration: const BoxDecoration(color: Color(0xffFFF8E5)),
                     child: AspectRatio(
                       aspectRatio: 1.5,
-                      child: BarChart(
+                      child: BarChartOrEmpty(
                         BarChartData(
                             maxY: 10,
                             borderData: FlBorderData(
@@ -185,7 +187,9 @@ class _SymptomsWeekChartState extends ConsumerState<SymptomsWeekChart> {
                                     color: AppColors.primaryColorPurple,
                                   ),
                                   sideTitles: SideTitles(
-                                      reservedSize: 40.w, showTitles: true)),
+                                      reservedSize: 40.w,
+                                      showTitles: true,
+                                      getTitlesWidget: wholeNumberTitle)),
                               rightTitles: const AxisTitles(
                                   sideTitles: SideTitles(showTitles: false)),
                               topTitles: const AxisTitles(
@@ -197,14 +201,12 @@ class _SymptomsWeekChartState extends ConsumerState<SymptomsWeekChart> {
                                     return SideTitleWidget(
                                       meta: meta,
                                       child: Text(
-                                        switch (value) {
-                                          0 => 'Week1',
-                                          1 => 'Week2',
-                                          2 => 'Week3',
-                                          3 => 'Week4',
-                                          4 => 'Week5',
-                                          _ => '',
-                                        },
+                                        weekBucketLabel(
+                                          value.toInt() + 1,
+                                          monthToInt(ref.watch(symsWeekProvider)),
+                                          yearForMonth(
+                                              monthToInt(ref.watch(symsWeekProvider)),
+                                              DateTime.now())),
                                         style: TextStyle(
                                             fontSize: 10.sp,
                                             fontWeight: FontWeight.w500,

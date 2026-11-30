@@ -9,6 +9,7 @@ import 'package:itoju_mobile/features/analytics/charts/week_charts/syms_week_cha
 import 'package:itoju_mobile/features/analytics/notifiers/7_days_chart_notifier/bowel_7_day_chart_notifier.dart';
 import 'package:itoju_mobile/features/analytics/notifiers/month_chart_notifier/bowel_month_chart_notifier.dart';
 import 'package:itoju_mobile/features/analytics/widgets/color_tile.dart';
+import 'package:itoju_mobile/features/analytics/widgets/bar_chart_or_empty.dart';
 import 'package:itoju_mobile/features/widgets/app_loader.dart';
 import 'package:itoju_mobile/features/widgets/constants.dart';
 import 'package:itoju_mobile/features/widgets/custom_text.dart';
@@ -87,7 +88,7 @@ class _BowelMonthChartState extends ConsumerState<BowelMonthChart> {
                       child: SizedBox(
                         width: 600.w,
                         height: 200.h,
-                        child: BarChart(
+                        child: BarChartOrEmpty(
                           BarChartData(
                               borderData: FlBorderData(
                                 show: false,
@@ -152,7 +153,9 @@ class _BowelMonthChartState extends ConsumerState<BowelMonthChart> {
                                       color: AppColors.primaryColorPurple,
                                     ),
                                     sideTitles: SideTitles(
-                                        reservedSize: 40.w, showTitles: true)),
+                                      reservedSize: 40.w,
+                                      showTitles: true,
+                                      getTitlesWidget: wholeNumberTitle)),
                                 rightTitles: const AxisTitles(
                                     sideTitles: SideTitles(showTitles: false)),
                                 topTitles: const AxisTitles(
@@ -210,31 +213,31 @@ class _BowelMonthChartState extends ConsumerState<BowelMonthChart> {
             children: [
               ColorTile(
                 color: getColorForBowelDiary(1),
-                text: 'Type 1',
+                text: 'Type 1 (hard lumps)',
               ),
               ColorTile(
                 color: getColorForBowelDiary(2),
-                text: 'Type 2',
+                text: 'Type 2 (lumpy)',
               ),
               ColorTile(
                 color: getColorForBowelDiary(3),
-                text: 'Type 3',
+                text: 'Type 3 (cracked)',
               ),
               ColorTile(
                 color: getColorForBowelDiary(4),
-                text: 'Type 4',
+                text: 'Type 4 (smooth)',
               ),
               ColorTile(
                 color: getColorForBowelDiary(5),
-                text: 'Type 5',
+                text: 'Type 5 (soft blobs)',
               ),
               ColorTile(
                 color: getColorForBowelDiary(6),
-                text: 'Type 6',
+                text: 'Type 6 (mushy)',
               ),
               ColorTile(
                 color: getColorForBowelDiary(7),
-                text: 'Type 7',
+                text: 'Type 7 (liquid)',
               ),
             ],
           ),

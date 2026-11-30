@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:itoju_mobile/core/colors/colors.dart';
 import 'package:itoju_mobile/features/analytics/notifiers/7_days_chart_notifier/food_diary_7_day_chart_notifier.dart';
 import 'package:itoju_mobile/features/analytics/widgets/color_tile.dart';
+import 'package:itoju_mobile/features/analytics/widgets/bar_chart_or_empty.dart';
 import 'package:itoju_mobile/features/widgets/app_loader.dart';
 import 'package:itoju_mobile/features/widgets/constants.dart';
 import 'package:itoju_mobile/features/widgets/custom_text.dart';
@@ -89,7 +90,7 @@ class _Food7DaysChartState extends ConsumerState<Food7DaysChart> {
                     decoration: const BoxDecoration(color: Color(0xffFFF8E5)),
                     child: AspectRatio(
                       aspectRatio: 1.5,
-                      child: BarChart(
+                      child: BarChartOrEmpty(
                         BarChartData(
                             borderData: FlBorderData(
                               show: false,
@@ -105,7 +106,9 @@ class _Food7DaysChartState extends ConsumerState<Food7DaysChart> {
                                     color: AppColors.primaryColorPurple,
                                   ),
                                   sideTitles: SideTitles(
-                                      reservedSize: 40.w, showTitles: true)),
+                                      reservedSize: 40.w,
+                                      showTitles: true,
+                                      getTitlesWidget: wholeNumberTitle)),
                               rightTitles: const AxisTitles(
                                   sideTitles: SideTitles(showTitles: false)),
                               topTitles: const AxisTitles(

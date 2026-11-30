@@ -10,6 +10,7 @@ import 'package:itoju_mobile/features/analytics/charts/syms_chart_bottom_sheet.d
 import 'package:itoju_mobile/features/analytics/notifiers/month_chart_notifier/syms_month_chart_notifier.dart';
 import 'package:itoju_mobile/features/metrics/notifiers/symptoms_notifier.dart';
 import 'package:itoju_mobile/features/analytics/widgets/peak_rods.dart';
+import 'package:itoju_mobile/features/analytics/widgets/bar_chart_or_empty.dart';
 import 'package:itoju_mobile/features/widgets/app_loader.dart';
 import 'package:itoju_mobile/features/widgets/constants.dart';
 import 'package:itoju_mobile/features/widgets/custom_text.dart';
@@ -125,7 +126,7 @@ class _SymptomsMonthChartState extends ConsumerState<SymptomsMonthChart> {
                       child: SizedBox(
                         width: 400.w,
                         height: 200.h,
-                        child: BarChart(
+                        child: BarChartOrEmpty(
                           BarChartData(
                               maxY: 10,
                               borderData: FlBorderData(
@@ -219,7 +220,9 @@ class _SymptomsMonthChartState extends ConsumerState<SymptomsMonthChart> {
                                       color: AppColors.primaryColorPurple,
                                     ),
                                     sideTitles: SideTitles(
-                                        reservedSize: 40.w, showTitles: true)),
+                                      reservedSize: 40.w,
+                                      showTitles: true,
+                                      getTitlesWidget: wholeNumberTitle)),
                                 rightTitles: const AxisTitles(
                                     sideTitles: SideTitles(showTitles: false)),
                                 topTitles: const AxisTitles(

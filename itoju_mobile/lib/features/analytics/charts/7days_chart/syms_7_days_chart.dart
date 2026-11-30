@@ -8,6 +8,7 @@ import 'package:itoju_mobile/features/analytics/charts/syms_chart_bottom_sheet.d
 import 'package:itoju_mobile/features/analytics/notifiers/7_days_chart_notifier/syms_7_day_chart_notifier.dart';
 import 'package:itoju_mobile/features/metrics/notifiers/symptoms_notifier.dart';
 import 'package:itoju_mobile/features/analytics/widgets/peak_rods.dart';
+import 'package:itoju_mobile/features/analytics/widgets/bar_chart_or_empty.dart';
 import 'package:itoju_mobile/features/widgets/app_loader.dart';
 import 'package:itoju_mobile/features/widgets/constants.dart';
 import 'package:itoju_mobile/features/widgets/custom_text.dart';
@@ -106,7 +107,7 @@ class _Symptoms7DaysChartState extends ConsumerState<Symptoms7DaysChart> {
                     decoration: const BoxDecoration(color: Color(0xffFFF8E5)),
                     child: AspectRatio(
                       aspectRatio: 1.5,
-                      child: BarChart(
+                      child: BarChartOrEmpty(
                         BarChartData(
                             maxY: 10,
                             borderData: FlBorderData(
@@ -123,7 +124,9 @@ class _Symptoms7DaysChartState extends ConsumerState<Symptoms7DaysChart> {
                                     color: AppColors.primaryColorPurple,
                                   ),
                                   sideTitles: SideTitles(
-                                      reservedSize: 40.w, showTitles: true)),
+                                      reservedSize: 40.w,
+                                      showTitles: true,
+                                      getTitlesWidget: wholeNumberTitle)),
                               rightTitles: const AxisTitles(
                                   sideTitles: SideTitles(showTitles: false)),
                               topTitles: const AxisTitles(
