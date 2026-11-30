@@ -23,7 +23,7 @@ class DelMensesDialog extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const CustomText(
-                "Warning!",
+                "Delete the whole cycle?",
                 color: AppColors.primaryColorPurple,
                 fontWeight: FontWeight.w700,
                 fontSize: 20,
@@ -40,9 +40,11 @@ class DelMensesDialog extends StatelessWidget {
           ),
           verticalSpaceMedium,
           const CustomText(
-            "Deleting this would remove all data and isn't reversible!!!",
+            "This deletes the whole cycle this day belongs to, with every "
+            "day's flow, pain and notes. It can't be undone.\n\n"
+            "To correct just one day, close this and tap \"Not a period day\".",
             color: Colors.black,
-            maxline: 3,
+            maxline: 7,
             fontSize: 14,
           ),
           10.ph,

@@ -1,3 +1,4 @@
+import 'package:itoju_mobile/features/menses/menses_rules.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -104,9 +105,47 @@ class _MensesPageState extends ConsumerState<MensesPage> {
     return null;
   }
 
+  /// Marks the selected day as a period day, or takes it back. Taking it back is
+  /// how a period that ended early is corrected: the day stays in the cycle but
+  /// is no longer red, and the rest of the cycle is untouched.
+  Future<void> _setPeriodDay(bool isPeriod) async {
+    final day = periodModel!;
+    if (isFutureDay(day.date, DateTime.now())) {
+      getAlert(kFutureDayMessage);
+      return;
+    }
+    final response = await ref.read(periodProvider.notifier).updatePeriodMetric(
+        PeriodModel(
+            id: day.id,
+            cycleId: day.cycleId,
+            date: day.date,
+            isPeriod: isPeriod,
+            isOvulation: day.isOvulation,
+            flow: day.flow,
+            pain: day.pain,
+            tags: day.tags,
+            cmq: day.cmq));
+    if (!mounted) return;
+    if (response.successMessage.isNotEmpty) {
+      getAlert(response.successMessage, isWarning: false);
+      setState(() {
+        if (isPeriod) {
+          isFree = false;
+        } else {
+          isSelected = false;
+          isFree = true;
+        }
+      });
+      SchedulerBinding.instance.addPostFrameCallback((_) => _reloadVisible());
+    } else if (response.responseMessage?.isNotEmpty == true) {
+      getAlert(response.responseMessage!);
+    } else {
+      getAlert(response.errorMessage);
+    }
+  }
+
   Future<void> _handleRefresh() async {
-    SchedulerBinding.instance
-        .addPostFrameCallback((_) => _reloadVisible());
+    SchedulerBinding.instance.addPostFrameCallback((_) => _reloadVisible());
   }
 
   /// Loads the cycle days for the currently-visible month (± a week of padding
@@ -392,47 +431,8 @@ class _MensesPageState extends ConsumerState<MensesPage> {
                                                     .watch(periodProvider)
                                                     .updateStatus ==
                                                 Loader.loading,
-                                            onPressed: () async {
-                                              final response = await ref
-                                                  .read(periodProvider.notifier)
-                                                  .updatePeriodMetric(
-                                                      PeriodModel(
-                                                          id: periodModel!.id,
-                                                          cycleId: periodModel!
-                                                              .cycleId,
-                                                          date:
-                                                              periodModel!.date,
-                                                          isPeriod: true,
-                                                          isOvulation:
-                                                              periodModel!
-                                                                  .isOvulation,
-                                                          flow:
-                                                              periodModel!.flow,
-                                                          pain:
-                                                              periodModel!.pain,
-                                                          tags:
-                                                              periodModel!.tags,
-                                                          cmq: periodModel!
-                                                              .cmq));
-
-                                              if (response
-                                                  .successMessage.isNotEmpty) {
-                                                getAlert(
-                                                    response.successMessage,
-                                                    isWarning: false);
-                                                isFree = false;
-                                                SchedulerBinding.instance
-                                                    .addPostFrameCallback(
-                                                        (_) => _reloadVisible());
-                                              } else if (response
-                                                  .responseMessage!
-                                                  .isNotEmpty) {
-                                                getAlert(
-                                                    response.responseMessage!);
-                                              } else {
-                                                getAlert(response.errorMessage);
-                                              }
-                                            },
+                                            onPressed: () =>
+                                                _setPeriodDay(true),
                                             width: 150.w,
                                             height: 40.h,
                                           ),
@@ -520,10 +520,18 @@ class _MensesPageState extends ConsumerState<MensesPage> {
                                                   int.tryParse(cycleCtrl.text);
                                               final periodLen =
                                                   int.tryParse(periodCtrl.text);
-                                              final problem = _cycleInputProblem(
-                                                  cycleLen, periodLen);
+                                              final problem =
+                                                  _cycleInputProblem(
+                                                      cycleLen, periodLen);
                                               if (problem != null) {
                                                 getAlert(problem);
+                                                return;
+                                              }
+                                              if (isFutureDay(
+                                                  DateFormat('yyyy-MM-dd')
+                                                      .format(_selectedDay!),
+                                                  DateTime.now())) {
+                                                getAlert(kFutureDayMessage);
                                                 return;
                                               }
                                               final response = await ref
@@ -544,8 +552,8 @@ class _MensesPageState extends ConsumerState<MensesPage> {
                                                 periodCtrl.clear();
                                                 cycleCtrl.clear();
                                                 SchedulerBinding.instance
-                                                    .addPostFrameCallback(
-                                                        (_) => _reloadVisible());
+                                                    .addPostFrameCallback((_) =>
+                                                        _reloadVisible());
                                               } else if (response
                                                   .responseMessage!
                                                   .isNotEmpty) {
@@ -604,7 +612,7 @@ class _MensesPageState extends ConsumerState<MensesPage> {
                                               onPressed: () async {
                                                 final del = await deleteMenses(
                                                     context, periodModel!);
-                                                if (del) {
+                                                if (del == true) {
                                                   final response = await ref
                                                       .read(periodProvider
                                                           .notifier)
@@ -621,7 +629,8 @@ class _MensesPageState extends ConsumerState<MensesPage> {
                                                     isFree = false;
                                                     SchedulerBinding.instance
                                                         .addPostFrameCallback(
-                                                            (_) => _reloadVisible());
+                                                            (_) =>
+                                                                _reloadVisible());
                                                   } else if (response
                                                       .responseMessage!
                                                       .isNotEmpty) {
@@ -650,6 +659,20 @@ class _MensesPageState extends ConsumerState<MensesPage> {
                                               ))
                                         ],
                                       ),
+                                      if (periodModel!.isPeriod)
+                                        Align(
+                                          alignment: Alignment.centerLeft,
+                                          child: TextButton.icon(
+                                            key: const Key('notPeriodDay'),
+                                            onPressed: () =>
+                                                _setPeriodDay(false),
+                                            icon: const Icon(
+                                                Icons.event_busy_outlined,
+                                                size: 18),
+                                            label:
+                                                const Text('Not a period day'),
+                                          ),
+                                        ),
                                       15.ph,
                                       if (periodModel!.isPeriod)
                                         Column(
@@ -909,6 +932,12 @@ class _MensesPageState extends ConsumerState<MensesPage> {
                                                           .updateStatus ==
                                                       Loader.loading),
                                               onPressed: () async {
+                                                if (isFutureDay(
+                                                    periodModel!.date,
+                                                    DateTime.now())) {
+                                                  getAlert(kFutureDayMessage);
+                                                  return;
+                                                }
                                                 final response = await ref
                                                     .read(
                                                         periodProvider.notifier)
@@ -940,7 +969,8 @@ class _MensesPageState extends ConsumerState<MensesPage> {
                                                   isSaveVisible = false;
                                                   SchedulerBinding.instance
                                                       .addPostFrameCallback(
-                                                          (_) => _reloadVisible());
+                                                          (_) =>
+                                                              _reloadVisible());
                                                 } else if (response
                                                     .responseMessage!
                                                     .isNotEmpty) {
@@ -978,6 +1008,6 @@ deleteMenses(BuildContext ctx, PeriodModel period) {
       DelMensesDialog(
         period: period,
       ),
-      dialogHeight: 250,
+      dialogHeight: 330,
       dialogWidth: 400);
 }
