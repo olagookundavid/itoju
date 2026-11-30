@@ -126,10 +126,10 @@ class _OnBoardingState extends State<OnBoarding> {
                             buttonHeight: 56.h,
                             buttonWidth: 160.w,
                             radius: 8),
-                        child: const CustomText(
+                        child: CustomText(
                           "Get Started",
                           color: Colors.white,
-                          fontSize: 16,
+                          fontSize: 16.sp,
                           fontWeight: FontWeight.w600,
                         ),
                         onPressed: () => _leaveSlides(context),

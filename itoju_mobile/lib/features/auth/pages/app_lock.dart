@@ -68,11 +68,11 @@ class _AppLockScreenState extends State<AppLockScreen> {
                   color: AppColors.primaryColorPurple,
                 ),
                 verticalGap(8),
-                const CustomText(
+                CustomText(
                   'Unlock with your fingerprint, face, or device passcode to continue.',
                   textAlign: TextAlign.center,
                   color: AppColors.textGrey,
-                  fontSize: 14,
+                  fontSize: 14.sp,
                   fontWeight: FontWeight.w400,
                   maxline: 3,
                 ),

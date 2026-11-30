@@ -330,7 +330,7 @@ class _OauthSignUpPageState extends State<OauthSignUpPage> {
                         children: [
                           CustomText(
                             "Already have an account? ",
-                            fontSize: 12.h,
+                            fontSize: 12.sp,
                             fontWeight: FontWeight.w400,
                             color: AppColors.primaryColorPurple,
                           ),
@@ -346,7 +346,7 @@ class _OauthSignUpPageState extends State<OauthSignUpPage> {
                             },
                             child: CustomText(
                               " Log In",
-                              fontSize: 13.h,
+                              fontSize: 13.sp,
                               fontWeight: FontWeight.w600,
                               color: AppColors.primaryColorPurple,
                             ),

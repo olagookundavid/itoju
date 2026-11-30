@@ -137,10 +137,10 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                               fontWeight: FontWeight.w600,
                             ),
                             verticalSpaceSmall,
-                            const CustomText(
+                            CustomText(
                               "Log into your account using",
                               color: AppColors.textGrey,
-                              fontSize: 14,
+                              fontSize: 14.sp,
                               fontWeight: FontWeight.w400,
                             ),
                           ],
@@ -380,7 +380,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                   children: [
                     CustomText(
                       "Don't have an account? ",
-                      fontSize: 13.h,
+                      fontSize: 13.sp,
                       fontWeight: FontWeight.w400,
                       color: AppColors.primaryColorPurple,
                     ),
@@ -397,7 +397,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                       },
                       child: CustomText(
                         " Sign Up",
-                        fontSize: 13.h,
+                        fontSize: 13.sp,
                         fontWeight: FontWeight.w600,
                         color: AppColors.primaryColorPurple,
                       ),

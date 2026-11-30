@@ -44,6 +44,12 @@ void main() {
 
   group('delete warning', () {
     Future<void> open(WidgetTester tester, void Function(bool?) got) async {
+      tester.view.physicalSize = const Size(1125, 2436);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      // The test font is about twice as wide as a real one; scale text to match.
+      tester.platformDispatcher.textScaleFactorTestValue = 0.55;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pumpWidget(ScreenUtilInit(
         designSize: const Size(375, 812),
         builder: (_, __) => MaterialApp(

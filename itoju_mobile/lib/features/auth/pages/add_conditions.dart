@@ -277,7 +277,7 @@ class _OptionsButtonState extends State<OptionsButton> {
           child: Center(
             child: CustomText(
               widget.option,
-              fontSize: 12,
+              fontSize: 12.sp,
               color: isSelected ? Colors.white : AppColors.primaryColorPurple,
               textAlign: TextAlign.center,
             ),
