@@ -1,3 +1,4 @@
+import '../time_of_day_sort.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,7 +27,8 @@ class ExerciseRepository {
                 expression: t.localUpdatedAt, mode: OrderingMode.desc)
           ]))
         .get();
-    return rows.map(_toModel).toList();
+    // In the order they happened, not the order they were last edited.
+    return sortByTime(rows.map(_toModel).toList(), (m) => m.started);
   }
 
   Future<void> create(String date, ExerciseModel m) async {
@@ -50,6 +52,10 @@ class ExerciseRepository {
     await (_db.update(_db.exerciseMetrics)..where((t) => t.id.equals(m.id!)))
         .write(
       ExerciseMetricsCompanion(
+        // Only when given: a rename, not a way to blank the name by accident.
+        name: (m.name == null || m.name!.trim().isEmpty)
+            ? const Value.absent()
+            : Value(clipText(m.name!.trim(), kMaxShortText)),
         started: Value(clipText(m.started, kMaxShortText)),
         ended: Value(clipText(m.ended, kMaxShortText)),
         tags: Value(List<String>.from(m.tags ?? const [])),

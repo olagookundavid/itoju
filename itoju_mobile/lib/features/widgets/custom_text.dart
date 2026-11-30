@@ -3,7 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CustomText extends StatelessWidget {
   final String? text;
-  final double fontSize;
+  /// A screen-scaled size, e.g. `14.sp`. Left out, it is 27.sp.
+  final double? fontSize;
   final FontWeight fontWeight;
   final FontStyle fontStyle;
   final Color? color;
@@ -13,7 +14,7 @@ class CustomText extends StatelessWidget {
   final int? maxline;
   const CustomText(this.text,
       {Key? key,
-      this.fontSize = 27,
+      this.fontSize,
       this.fontWeight = FontWeight.normal,
       this.fontStyle = FontStyle.normal,
       this.color = Colors.white,
@@ -30,7 +31,9 @@ class CustomText extends StatelessWidget {
         overflow: overflow,
         maxLines: maxline,
         style: TextStyle(
-            fontSize: fontSize.h,
+            // Already scaled by the caller (.sp): scaling it again here made text
+            // tiny on small phones and huge on big ones.
+            fontSize: fontSize ?? 27.sp,
             fontWeight: fontWeight,
             fontStyle: fontStyle,
             color: color,

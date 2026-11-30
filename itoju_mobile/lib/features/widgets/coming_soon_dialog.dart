@@ -34,17 +34,17 @@ class _ComingSoonDialog extends StatelessWidget {
             size: 40.r,
           ),
           verticalSpaceMedium,
-          const CustomText(
+          CustomText(
             "Coming soon",
             color: AppColors.primaryColorPurple,
             fontWeight: FontWeight.w700,
-            fontSize: 20,
+            fontSize: 20.sp,
           ),
           verticalSpaceSmall,
           CustomText(
             "$provider sign-in isn't available yet. For now, please continue with Google or your email and password.",
             color: Colors.black,
-            fontSize: 14,
+            fontSize: 14.sp,
             textAlign: TextAlign.center,
           ),
           verticalSpaceLarge,

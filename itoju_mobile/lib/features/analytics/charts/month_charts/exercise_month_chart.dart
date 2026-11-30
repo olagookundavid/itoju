@@ -9,6 +9,7 @@ import 'package:itoju_mobile/core/helpers/utils.dart';
 import 'package:itoju_mobile/features/analytics/charts/7days_chart/food_7_days_chart.dart';
 import 'package:itoju_mobile/features/analytics/notifiers/month_chart_notifier/exercise_month_chart_notifier.dart';
 import 'package:itoju_mobile/features/metrics/notifiers/symptoms_notifier.dart';
+import 'package:itoju_mobile/features/analytics/widgets/bar_chart_or_empty.dart';
 import 'package:itoju_mobile/features/widgets/app_loader.dart';
 import 'package:itoju_mobile/features/widgets/constants.dart';
 import 'package:itoju_mobile/features/widgets/custom_text.dart';
@@ -89,7 +90,7 @@ class _ExerciseMonthChartState extends ConsumerState<ExerciseMonthChart> {
                       child: SizedBox(
                         width: 400.w,
                         height: 400.h,
-                        child: BarChart(
+                        child: BarChartOrEmpty(
                           BarChartData(
                               maxY: getHighestListValue([
                                 state.exerciseMonthChartModel!.jan!.toDouble(),
@@ -195,7 +196,9 @@ class _ExerciseMonthChartState extends ConsumerState<ExerciseMonthChart> {
                                       color: AppColors.primaryColorPurple,
                                     ),
                                     sideTitles: SideTitles(
-                                        reservedSize: 40.w, showTitles: true)),
+                                      reservedSize: 40.w,
+                                      showTitles: true,
+                                      getTitlesWidget: wholeNumberTitle)),
                                 rightTitles: const AxisTitles(
                                     sideTitles: SideTitles(showTitles: false)),
                                 topTitles: const AxisTitles(

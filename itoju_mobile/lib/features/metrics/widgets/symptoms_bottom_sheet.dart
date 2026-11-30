@@ -84,7 +84,7 @@ class _SymptomsBottomSheetState extends ConsumerState<SymptomsBottomSheet> {
                                 height: 200.h,
                                 child: Center(
                                     child: CustomText(
-                                  'No symptoms available, contact admin',
+                                  'No symptoms match. Try a different word.',
                                   fontSize: 15.sp,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.primaryColorPurple,

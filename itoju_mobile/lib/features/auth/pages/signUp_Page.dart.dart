@@ -422,7 +422,7 @@ class _SignUpPageState extends State<SignUpPage> {
                       verticalSpaceSmall,
                       CustomText(
                         "Or Sign Up using your",
-                        fontSize: 12.h,
+                        fontSize: 12.sp,
                         textAlign: TextAlign.center,
                         color: AppColors.primaryColorPurple,
                         fontWeight: FontWeight.w400,
@@ -504,7 +504,7 @@ class _SignUpPageState extends State<SignUpPage> {
                         children: [
                           CustomText(
                             "Already have an account? ",
-                            fontSize: 12.h,
+                            fontSize: 12.sp,
                             fontWeight: FontWeight.w400,
                             color: AppColors.primaryColorPurple,
                           ),
@@ -520,7 +520,7 @@ class _SignUpPageState extends State<SignUpPage> {
                             },
                             child: CustomText(
                               " Log In",
-                              fontSize: 13.h,
+                              fontSize: 13.sp,
                               fontWeight: FontWeight.w600,
                               color: AppColors.primaryColorPurple,
                             ),
@@ -555,15 +555,15 @@ class Terms extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           verticalSpaceMedium,
-          const CustomText(
+          CustomText(
             "Terms and Conditions",
-            fontSize: 16,
+            fontSize: 16.sp,
             fontWeight: FontWeight.w700,
             color: AppColors.primaryColorPurple,
           ),
-          const CustomText(
+          CustomText(
             "Last updated: 21st Feb 2024",
-            fontSize: 14,
+            fontSize: 14.sp,
             color: AppColors.primaryColorPurple,
           ),
           verticalSpaceMedium,
@@ -573,10 +573,10 @@ class Terms extends StatelessWidget {
                 // Explicit `visible` (CustomText defaults to `ellipsis`) so
                 // the full document renders and scrolls once the real terms
                 // replace the current placeholder text, however long it is.
-                const CustomText(
+                CustomText(
                   TERMS_AND_CONDITIONS,
                   color: AppColors.primaryColorPurple,
-                  fontSize: 14,
+                  fontSize: 14.sp,
                   overflow: TextOverflow.visible,
                 ),
                 verticalSpaceMedium,

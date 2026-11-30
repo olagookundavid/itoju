@@ -281,7 +281,7 @@ class _MealListState extends ConsumerState<MealList> {
                                 .addPostFrameCallback((timeStamp) async {
                               ref
                                   .read(foodMetricProvider.notifier)
-                                  .getFoodMetric(widget.date);
+                                  .getFoodMetric(widget.date, silent: true);
                             });
                           } else if (response.responseMessage!.isNotEmpty) {
                             getAlert(response.responseMessage!);
@@ -497,7 +497,7 @@ class _SnackListState extends ConsumerState<SnackList> {
                                 .addPostFrameCallback((timeStamp) async {
                               ref
                                   .read(foodMetricProvider.notifier)
-                                  .getFoodMetric(widget.date);
+                                  .getFoodMetric(widget.date, silent: true);
                             });
                           } else if (response.responseMessage!.isNotEmpty) {
                             getAlert(response.responseMessage!);
@@ -739,7 +739,7 @@ class _WaterListState extends ConsumerState<WaterList> {
                                 .addPostFrameCallback((timeStamp) async {
                               ref
                                   .read(foodMetricProvider.notifier)
-                                  .getFoodMetric(widget.date);
+                                  .getFoodMetric(widget.date, silent: true);
                             });
                           } else if (response.responseMessage!.isNotEmpty) {
                             getAlert(response.responseMessage!);

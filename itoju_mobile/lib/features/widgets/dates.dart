@@ -66,8 +66,10 @@ String calculateTimeDifference(DateTime? startDate, DateTime? endDate) {
 
   Duration difference = endDate.difference(startDate);
 
+  // Only the time of day is kept, so an end earlier than the start means it ran
+  // past midnight (11 PM to 1 AM is 2 hours), not that it ran backwards.
   if (difference.isNegative) {
-    difference = -difference;
+    difference += const Duration(days: 1);
   }
 
   int hours = difference.inHours;

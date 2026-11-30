@@ -34,12 +34,18 @@ class SymptomsNotifier extends StateNotifier<SymptomsState> {
   }
 
   Future<void> getFilteredSymptoms({String? searchTerm}) async {
-    if (searchTerm == null || searchTerm == '') {
+    final all = state.symsModels;
+    if (all == null) return;
+    // Clearing the search box brings the whole list back (it used to stay
+    // filtered to the last letter typed).
+    if (searchTerm == null || searchTerm.trim().isEmpty) {
+      state = state.copyWith(filteredSymsModel: all);
       return;
     }
-    List<SymptomsModel> filteredSyms = state.symsModels!
+    final term = searchTerm.trim().toLowerCase();
+    List<SymptomsModel> filteredSyms = all
         .where((SymptomsModel syms) =>
-            syms.name!.toLowerCase().contains(searchTerm.toLowerCase()))
+            (syms.name ?? '').toLowerCase().contains(term))
         .toList();
     state = state.copyWith(filteredSymsModel: filteredSyms);
   }

@@ -9,6 +9,7 @@ import 'package:itoju_mobile/features/analytics/charts/week_charts/syms_week_cha
 import 'package:itoju_mobile/features/analytics/notifiers/month_chart_notifier/food_diary_month_chart_notifier.dart';
 import 'package:itoju_mobile/features/analytics/notifiers/week_charts_notifier/food_week_day_chart_notifier.dart';
 import 'package:itoju_mobile/features/analytics/widgets/color_tile.dart';
+import 'package:itoju_mobile/features/analytics/widgets/bar_chart_or_empty.dart';
 import 'package:itoju_mobile/features/widgets/app_loader.dart';
 import 'package:itoju_mobile/features/widgets/constants.dart';
 import 'package:itoju_mobile/features/widgets/custom_text.dart';
@@ -133,7 +134,7 @@ class _FoodMonthChartState extends ConsumerState<FoodMonthChart> {
                       child: SizedBox(
                         width: 600.w,
                         height: 200.h,
-                        child: BarChart(
+                        child: BarChartOrEmpty(
                           BarChartData(
                               borderData: FlBorderData(
                                 show: false,
@@ -198,7 +199,9 @@ class _FoodMonthChartState extends ConsumerState<FoodMonthChart> {
                                       color: AppColors.primaryColorPurple,
                                     ),
                                     sideTitles: SideTitles(
-                                        reservedSize: 40.w, showTitles: true)),
+                                      reservedSize: 40.w,
+                                      showTitles: true,
+                                      getTitlesWidget: wholeNumberTitle)),
                                 rightTitles: const AxisTitles(
                                     sideTitles: SideTitles(showTitles: false)),
                                 topTitles: const AxisTitles(

@@ -36,11 +36,13 @@ class ExerciseNotifier extends StateNotifier<ExerciseState> {
   }
 
   Future<ApiResponse> updateExercise(
-      String start, String ended, List tags, int noOfTimes, String id) async {
+      String start, String ended, List tags, int noOfTimes, String id,
+      {String? name}) async {
     state = state.copyWith(postStatus: Loader.loading);
     try {
       await repo.update(ExerciseModel(
         id: id,
+        name: name,
         tags: tags,
         noOfTimes: noOfTimes,
         started: start,

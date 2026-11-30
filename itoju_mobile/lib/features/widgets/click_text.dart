@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:itoju_mobile/core/colors/colors.dart';
 import 'package:itoju_mobile/features/widgets/custom_text.dart';
 
@@ -24,7 +25,7 @@ class ClickText extends StatelessWidget {
       child: CustomText(
         text,
         color: textColor,
-        fontSize: fontSize,
+        fontSize: fontSize.sp,
         fontWeight: FontWeight.w400,
       ),
     );

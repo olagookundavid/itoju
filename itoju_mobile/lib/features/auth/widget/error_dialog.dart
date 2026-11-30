@@ -21,14 +21,14 @@ class ErrorDialog extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               CustomText(
                 "Error!",
                 color: AppColors.primaryColorPurple,
                 fontWeight: FontWeight.w700,
-                fontSize: 20,
+                fontSize: 20.sp,
               ),
             ],
           ),
@@ -36,7 +36,7 @@ class ErrorDialog extends StatelessWidget {
           CustomText(
             error,
             color: Colors.black,
-            fontSize: 14,
+            fontSize: 14.sp,
           ),
           verticalSpaceLarge,
           Row(

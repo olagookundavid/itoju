@@ -1,6 +1,7 @@
 // ignore_for_file: library_private_types_in_public_api
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:itoju_mobile/core/colors/colors.dart';
 import 'package:itoju_mobile/features/widgets/custom_text.dart';
 
@@ -176,9 +177,9 @@ class _MyDatePickerState extends State<MyDatePicker> {
             ),
             filled: true,
             fillColor: AppColors.primaryColorPurple.withOpacity(0.1)),
-        hint: const CustomText(
+        hint: CustomText(
           "Month",
-          fontSize: 14,
+          fontSize: 14.sp,
           color: AppColors.hintGrey,
         ),
         icon: widget.icon ??
@@ -214,9 +215,9 @@ class _MyDatePickerState extends State<MyDatePicker> {
             ),
             filled: true,
             fillColor: AppColors.primaryColorPurple.withOpacity(0.1)),
-        hint: const CustomText(
+        hint: CustomText(
           "Year",
-          fontSize: 14,
+          fontSize: 14.sp,
           color: AppColors.hintGrey,
         ),
         icon: widget.icon ?? const Icon(Icons.expand_more, color: Colors.grey),
@@ -248,9 +249,9 @@ class _MyDatePickerState extends State<MyDatePicker> {
             ),
             filled: true,
             fillColor: AppColors.primaryColorPurple.withOpacity(0.1)),
-        hint: const CustomText(
+        hint: CustomText(
           "Day",
-          fontSize: 14,
+          fontSize: 14.sp,
           color: AppColors.hintGrey,
         ),
         icon: widget.icon ?? const Icon(Icons.expand_more, color: Colors.grey),

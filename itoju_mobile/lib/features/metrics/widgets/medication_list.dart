@@ -10,6 +10,7 @@ import 'package:itoju_mobile/data/amounts.dart';
 import 'package:itoju_mobile/features/metrics/notifiers/medication_notifier.dart';
 import 'package:itoju_mobile/features/widgets/constants.dart';
 import 'package:itoju_mobile/features/widgets/custom_button.dart';
+import 'package:itoju_mobile/features/widgets/custom_text_field.dart';
 import 'package:itoju_mobile/features/widgets/custom_text.dart';
 import 'package:itoju_mobile/features/widgets/date_pick_widget.dart';
 import 'package:itoju_mobile/features/widgets/dates.dart';
@@ -34,6 +35,15 @@ class _MedicationListState extends ConsumerState<MedicationList> {
   double quantity = 0;
   DateTime? time;
   String timeValue = '';
+  final nameCtrl = TextEditingController();
+  final doseCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    nameCtrl.dispose();
+    doseCtrl.dispose();
+    super.dispose();
+  }
 
   /// Half a tablet is a common dose, so it gets its own choice.
   final List<double> quantityNum = [0.5, 1, 2, 3, 4, 5];
@@ -45,6 +55,8 @@ class _MedicationListState extends ConsumerState<MedicationList> {
     SchedulerBinding.instance.addPostFrameCallback((timeStamp) async {
       dosage = widget.medicationModel.dosage;
       quantity = widget.medicationModel.quantity;
+      nameCtrl.text = widget.medicationModel.name;
+      doseCtrl.text = formatAmount(widget.medicationModel.dosage);
       timeValue = widget.medicationModel.time;
       time = convertTimeStringToDateTime(timeValue);
       setState(() {});
@@ -139,6 +151,46 @@ class _MedicationListState extends ConsumerState<MedicationList> {
             width: double.infinity,
             child: Column(
               children: [
+                15.ph,
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: CustomText(
+                    'Medication name',
+                    color: AppColors.primaryColorPurple,
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                5.ph,
+                CustomTextField(
+                  controller: nameCtrl,
+                  filled: true,
+                  maxLength: 100,
+                  onChanged: (_) => setState(() => isSaveVisible = true),
+                ),
+                10.ph,
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: CustomText(
+                    'Dose (${widget.medicationModel.metric})',
+                    color: AppColors.primaryColorPurple,
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                5.ph,
+                CustomTextField(
+                  controller: doseCtrl,
+                  filled: true,
+                  maxLength: 8,
+                  inputType: const TextInputType.numberWithOptions(decimal: true),
+                  onChanged: (v) => setState(() {
+                    isSaveVisible = true;
+                    // Only a real number changes the dose; half-typed text
+                    // ("2.") keeps the last good one until it parses.
+                    dosage = parseAmount(v) ?? dosage;
+                  }),
+                ),
                 15.ph,
                 CustomText(
                   'Single Dosage',
@@ -250,12 +302,20 @@ class _MedicationListState extends ConsumerState<MedicationList> {
                         loading: ref.watch(medicationProvider).updateStatus ==
                             Loader.loading,
                         onPressed: () async {
+                          if (nameCtrl.text.trim().isEmpty) {
+                            getAlert('Enter the name of the medication');
+                            return;
+                          }
+                          if (parseAmount(doseCtrl.text) == null) {
+                            getAlert('Enter the dose as a number, e.g. 2.5');
+                            return;
+                          }
                           final response = await ref
                               .read(medicationProvider.notifier)
                               .updateMedicationMetric(MedicationModel(
                                 id: widget.medicationModel.id!,
-                                dosage: dosage,
-                                name: widget.medicationModel.name,
+                                dosage: parseAmount(doseCtrl.text)!,
+                                name: nameCtrl.text.trim(),
                                 quantity: quantity,
                                 // The entry's own unit: this card has no unit
                                 // picker (it used to save an empty one).

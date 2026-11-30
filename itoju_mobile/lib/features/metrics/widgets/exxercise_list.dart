@@ -43,6 +43,7 @@ class _ExerciseListState extends ConsumerState<ExerciseList> {
   @override
   void initState() {
     SchedulerBinding.instance.addPostFrameCallback((timeStamp) async {
+      nameCtrl.text = widget.exerciseMetric.name ?? '';
       textCtrl.text = widget.exerciseMetric.noOfTimes!.toString();
       timeStarted = widget.exerciseMetric.started!;
       started = convertTimeStringToDateTime(timeStarted);
@@ -67,8 +68,10 @@ class _ExerciseListState extends ConsumerState<ExerciseList> {
 
   String duration = "00h 00m";
   final TextEditingController textCtrl = TextEditingController();
+  final TextEditingController nameCtrl = TextEditingController();
   @override
   void dispose() {
+    nameCtrl.dispose();
     textCtrl.dispose();
     super.dispose();
   }
@@ -187,13 +190,13 @@ class _ExerciseListState extends ConsumerState<ExerciseList> {
                         10.ph,
                         InkWell(
                           onTap: () async {
+                            final picked = await showOnlyTimePicker(
+                                context: context, initialDate: started);
+                            if (picked == null) return; // cancelled: keep it
                             isSaveVisible = true;
-                            started =
-                                await showDateTimePicker(context: context);
+                            started = picked;
                             timeStarted =
                                 DateFormatter.formatTime(started.toString());
-                            ended = null;
-                            timeEnded = '';
                             duration = calculateTimeDifference(started, ended);
                             setState(() {});
                           },
@@ -212,11 +215,11 @@ class _ExerciseListState extends ConsumerState<ExerciseList> {
                         10.ph,
                         InkWell(
                             onTap: () async {
+                              final picked = await showOnlyTimePicker(
+                                  context: context, initialDate: ended ?? started);
+                              if (picked == null) return; // cancelled: keep it
                               isSaveVisible = true;
-                              ended = await showDateTimePicker(
-                                  context: context,
-                                  initialDate: started,
-                                  firstDate: started);
+                              ended = picked;
                               timeEnded =
                                   DateFormatter.formatTime(ended.toString());
                               duration =
@@ -229,6 +232,26 @@ class _ExerciseListState extends ConsumerState<ExerciseList> {
                   ],
                 ),
                 25.ph,
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: CustomText(
+                    'Exercise name',
+                    color: AppColors.primaryColorPurple,
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                5.ph,
+                CustomTextField(
+                  controller: nameCtrl,
+                  filled: true,
+                  maxLength: 60,
+                  onChanged: (_) {
+                    isSaveVisible = true;
+                    setState(() {});
+                  },
+                ),
+                15.ph,
                 Align(
                   alignment: Alignment.centerLeft,
                   child: CustomText(
@@ -298,6 +321,10 @@ class _ExerciseListState extends ConsumerState<ExerciseList> {
                         loading: ref.watch(exerciseProvider).postStatus ==
                             Loader.loading,
                         onPressed: () async {
+                          if (nameCtrl.text.trim().isEmpty) {
+                            getAlert('Enter the name of the exercise');
+                            return;
+                          }
                           final response = await ref
                               .read(exerciseProvider.notifier)
                               .updateExercise(
@@ -306,6 +333,7 @@ class _ExerciseListState extends ConsumerState<ExerciseList> {
                                 selectedTags.toList(),
                                 int.tryParse(textCtrl.text) ?? 0,
                                 widget.exerciseMetric.id!,
+                                name: nameCtrl.text,
                               );
 
                           if (response.successMessage.isNotEmpty) {

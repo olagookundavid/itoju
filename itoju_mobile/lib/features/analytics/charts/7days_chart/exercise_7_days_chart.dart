@@ -7,6 +7,7 @@ import 'package:itoju_mobile/core/colors/colors.dart';
 import 'package:itoju_mobile/core/helpers/utils.dart';
 import 'package:itoju_mobile/features/analytics/notifiers/7_days_chart_notifier/exercise_7_day_chart_notifier.dart';
 import 'package:itoju_mobile/features/metrics/notifiers/symptoms_notifier.dart';
+import 'package:itoju_mobile/features/analytics/widgets/bar_chart_or_empty.dart';
 import 'package:itoju_mobile/features/widgets/app_loader.dart';
 import 'package:itoju_mobile/features/widgets/constants.dart';
 import 'package:itoju_mobile/features/widgets/custom_text.dart';
@@ -50,7 +51,7 @@ class _Exercise7DaysChartState extends ConsumerState<Exercise7DaysChart> {
                     decoration: const BoxDecoration(color: Color(0xffFFF8E5)),
                     child: AspectRatio(
                       aspectRatio: 1.5,
-                      child: BarChart(
+                      child: BarChartOrEmpty(
                         BarChartData(
                             maxY: getHighestListValue([
                               state.exercise7ChartModel!.mon!.toDouble(),
@@ -75,7 +76,9 @@ class _Exercise7DaysChartState extends ConsumerState<Exercise7DaysChart> {
                                     color: AppColors.primaryColorPurple,
                                   ),
                                   sideTitles: SideTitles(
-                                      reservedSize: 40.w, showTitles: true)),
+                                      reservedSize: 40.w,
+                                      showTitles: true,
+                                      getTitlesWidget: wholeNumberTitle)),
                               rightTitles: const AxisTitles(
                                   sideTitles: SideTitles(showTitles: false)),
                               topTitles: const AxisTitles(
