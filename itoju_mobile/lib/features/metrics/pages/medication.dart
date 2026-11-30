@@ -325,9 +325,13 @@ class _MedicationMovementState extends ConsumerState<MedicationMovement> {
                                                   .postStatus ==
                                               Loader.loading,
                                           onPressed: () async {
-                                            if (textCtrl.text.isEmpty ||
-                                                doseCtrl.text.isEmpty ||
-                                                quantiyCtrl.text.isEmpty) {
+                                            if (textCtrl.text.trim().isEmpty) {
+                                              getAlert('Enter the name of the medication');
+                                              return;
+                                            }
+                                            if (doseCtrl.text.trim().isEmpty ||
+                                                quantiyCtrl.text.trim().isEmpty) {
+                                              getAlert('Enter the dose and the quantity');
                                               return;
                                             }
                                             final dose =

@@ -52,10 +52,18 @@ class _BowelListState extends ConsumerState<BowelList> {
   Set tester = {};
   @override
   void initState() {
+    // "Add record" should open the form it adds, not an empty header that
+    // needs another tap on "+".
+    if (widget.isNew) tester.add(widget.bowelModel.id);
     SchedulerBinding.instance.addPostFrameCallback((timeStamp) async {
       pain = widget.bowelModel.pain;
       type = widget.bowelModel.type;
-      timeValue = widget.bowelModel.time!;
+      timeValue = widget.bowelModel.time ?? '';
+      if (widget.isNew && timeValue.trim().isEmpty) {
+        // A new entry starts on the time it is made, so it never saves with a
+        // blank time (the person can still change it).
+        timeValue = DateFormatter.formatTime(DateTime.now().toString());
+      }
       time = convertTimeStringToDateTime(timeValue);
       final tags = (widget.bowelModel.tags);
       for (String tag in tags) {
@@ -325,6 +333,10 @@ class _BowelListState extends ConsumerState<BowelList> {
                             ref.watch(bowelProvider).updateStatus ==
                                 Loader.loading),
                         onPressed: () async {
+                          if (type == 0) {
+                            getAlert('Pick the type (1 to 7) first');
+                            return;
+                          }
                           final response = await (widget.isNew
                               ? ref
                                   .read(bowelProvider.notifier)

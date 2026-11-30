@@ -177,7 +177,7 @@ class _SleepWidgetState extends ConsumerState<SleepWidget> {
                             10.ph,
                             InkWell(
                                 onTap: () async {
-                                  isExtraNight = await showModalBottomSheet(
+                                  final choice = await showModalBottomSheet<bool>(
                                     isScrollControlled: true,
                                     shape: const RoundedRectangleBorder(
                                       borderRadius: BorderRadius.vertical(
@@ -188,6 +188,10 @@ class _SleepWidgetState extends ConsumerState<SleepWidget> {
                                     builder: (context) =>
                                         const SleepTimeDeciderSheet(),
                                   );
+                                  // Swiping the sheet away is "never mind", not
+                                  // an answer (it used to throw).
+                                  if (choice == null) return;
+                                  isExtraNight = choice;
                                   ref.read(addSleepProvider.notifier).state =
                                       true;
                                   setState(() {});

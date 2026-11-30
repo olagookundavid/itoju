@@ -221,7 +221,10 @@ class _ExercisePageState extends ConsumerState<ExercisePage> {
                                                     .postStatus ==
                                                 Loader.loading,
                                             onPressed: () async {
-                                              if (textCtrl.text.isEmpty) return;
+                                              if (textCtrl.text.trim().isEmpty) {
+                                                getAlert('Enter the name of the exercise');
+                                                return;
+                                              }
                                               final response = await ref
                                                   .read(
                                                       exerciseProvider.notifier)

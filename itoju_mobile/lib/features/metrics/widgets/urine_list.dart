@@ -1,3 +1,4 @@
+import 'package:itoju_mobile/data/urine_quantity.dart';
 import 'package:itoju_mobile/features/widgets/confirm_delete.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -65,13 +66,21 @@ class _UrineListState extends ConsumerState<UrineList> {
   double quantity = 0;
   @override
   void initState() {
+    // "Add record" should open the form it adds, not an empty header that
+    // needs another tap on "+".
+    if (widget.isNew) tester.add(widget.urineModel.id);
     SchedulerBinding.instance.addPostFrameCallback((timeStamp) async {
       pain = widget.urineModel.pain;
       type = widget.urineModel.type;
-      timeValue = widget.urineModel.time!;
+      timeValue = widget.urineModel.time ?? '';
+      if (widget.isNew && timeValue.trim().isEmpty) {
+        // A new entry starts on the time it is made, so it never saves with a
+        // blank time (the person can still change it).
+        timeValue = DateFormatter.formatTime(DateTime.now().toString());
+      }
       time = convertTimeStringToDateTime(timeValue);
       quantity = widget.urineModel.quantity;
-      quantityCtrl.text = widget.urineModel.quantity.toString();
+      quantityCtrl.text = quantityText(widget.urineModel.quantity);
       final tags = (widget.urineModel.tags);
       for (String tag in tags) {
         userTags.add(tag);
@@ -263,10 +272,10 @@ class _UrineListState extends ConsumerState<UrineList> {
                 5.ph,
                 CustomTextField(
                   controller: quantityCtrl,
-                  inputType: TextInputType.number,
-                  maxLength: 3, // server column holds at most 999.99
+                  inputType: const TextInputType.numberWithOptions(decimal: true),
+                  maxLength: 6, // server column holds at most 999.99
                   onChanged: (val) {
-                    quantity = (int.tryParse(val) ?? 0).toDouble();
+                    quantity = quantityFromText(val);
                     setState(() {
                       isSaveVisible = true;
                     });

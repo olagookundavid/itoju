@@ -53,6 +53,9 @@ class _SleepListState extends ConsumerState<SleepList> {
   Set tester = {};
   @override
   void initState() {
+    // "Add record" should open the form it adds, not an empty header that
+    // needs another tap on "+".
+    if (widget.isNew) tester.add(widget.sleepModel.id);
     SchedulerBinding.instance.addPostFrameCallback((timeStamp) async {
       sev = widget.sleepModel.severity;
       timeSlept = widget.sleepModel.timeSlept ?? '';

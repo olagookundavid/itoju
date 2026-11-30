@@ -1,3 +1,4 @@
+import '../time_of_day_sort.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,7 +29,8 @@ class MedicationRepository {
                 expression: t.localUpdatedAt, mode: OrderingMode.desc)
           ]))
         .get();
-    return rows.map(_toModel).toList();
+    // In the order they happened, not the order they were last edited.
+    return sortByTime(rows.map(_toModel).toList(), (m) => m.time);
   }
 
   /// Medications this person has logged before (newest first) plus any they
